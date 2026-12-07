@@ -155,6 +155,7 @@ h1.page{font-size:26px;font-weight:800;margin:0}
 <main class="app" id="app" aria-live="polite"></main>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="restaurants.js"></script>
 <script>
 (() => {
 "use strict";
@@ -228,65 +229,34 @@ function normalize(id, raw){
   };
 }
 
-/* ---------- Storage: shared db when available, else this device ---------- */
+/* ---------- Storage: base list from restaurants.js, edits saved on this device ---------- */
+const BASE = Array.isArray(window.RESTAURANTS) ? window.RESTAURANTS : [];
 const store = {
-  mode: "loading",     // loading | shared | local
+  mode: "loading",     // loading | local
   items: [],
-  coll: null,
-  stale: false,
-  async init(){
-    let db = null;
-    try {
-      if (window.claude && typeof window.claude.use === "function") db = await window.claude.use("db");
-    } catch { db = null; }
-    if (!db) return this.useLocal();
-    this.mode = "shared";
-    this.coll = db.collection("restaurants");
-    let settled = false;
-    const timer = setTimeout(() => { if (!settled){ this.stale = true; render(); } }, 10000);
-    this.coll.onSnapshot(snap => {
-      this.items = snap.docs.map(d => normalize(d.id, d.data())).filter(Boolean)
-        .sort((a,b) => a.name.localeCompare(b.name, "ar"));
-      if (!snap.metadata.fromCache){ settled = true; clearTimeout(timer); this.stale = false; }
-      render();
-    }, () => { settled = true; clearTimeout(timer); this.useLocal(); });
-  },
-  useLocal(){
-    this.mode = "local"; this.coll = null;
+  edited: false,       // true when this device has its own edited copy
+  init(){
     let list = null;
     try { list = JSON.parse(lsGet(LS_KEY) || "null"); } catch {}
-    if (!Array.isArray(list)) list = DEMO;
-    this.items = list.map(r => normalize(r.id || uid(), r)).filter(Boolean);
+    this.edited = Array.isArray(list);
+    this.load(this.edited ? list : BASE);
+  },
+  load(list){
+    this.mode = "local";
+    this.items = list.map((r, i) => normalize(r.id || "base" + i, r)).filter(Boolean)
+      .sort((a,b) => a.name.localeCompare(b.name, "ar"));
     render();
   },
-  saveLocal(){ lsSet(LS_KEY, JSON.stringify(this.items)); },
+  saveLocal(){ lsSet(LS_KEY, JSON.stringify(this.items)); this.edited = true; },
   async save(r){
-    const { id, ...body } = r;
-    if (this.mode === "shared"){
-      await this.coll.doc(id).set({ ...body, updatedAt: new Date().toISOString() });
-    } else {
-      const i = this.items.findIndex(x => x.id === id);
-      if (i >= 0) this.items[i] = r; else this.items.push(r);
-      this.items.sort((a,b) => a.name.localeCompare(b.name, "ar"));
-      this.saveLocal();
-    }
+    const i = this.items.findIndex(x => x.id === r.id);
+    if (i >= 0) this.items[i] = r; else this.items.push(r);
+    this.items.sort((a,b) => a.name.localeCompare(b.name, "ar"));
+    this.saveLocal();
   },
-  async remove(id){
-    if (this.mode === "shared") await this.coll.doc(id).delete();
-    else { this.items = this.items.filter(x => x.id !== id); this.saveLocal(); }
-  },
+  async remove(id){ this.items = this.items.filter(x => x.id !== id); this.saveLocal(); },
+  reset(){ try { localStorage.removeItem(LS_KEY); } catch {} this.edited = false; this.load(BASE); },
 };
-// Only used when the page runs as a plain file (no shared database).
-const DEMO = [
-  {name:"مشويات الديرة", cuisine:"grill", price:2, distance:"near", services:["dine","takeaway","delivery"], maxGroup:15, vibes:["heavy","safe"]},
-  {name:"برغر الحارة", cuisine:"burger", price:2, distance:"near", services:["dine","takeaway","delivery"], maxGroup:8, vibes:["heavy"]},
-  {name:"مطبخ الوالدة", cuisine:"local", price:1, distance:"mid", services:["dine","takeaway"], maxGroup:20, vibes:["heavy","safe"]},
-  {name:"سوشي زن", cuisine:"asian", price:3, distance:"far", services:["dine","delivery"], maxGroup:6, vibes:["light","new"]},
-  {name:"بيتزا نابولي", cuisine:"italian", price:2, distance:"mid", services:["dine","takeaway","delivery"], maxGroup:10, vibes:["safe"]},
-  {name:"صيادية البحر", cuisine:"seafood", price:3, distance:"far", services:["dine"], maxGroup:25, vibes:["new"]},
-  {name:"تكة ماسالا", cuisine:"indian", price:1, distance:"near", services:["takeaway","delivery"], maxGroup:4, vibes:["heavy"]},
-  {name:"زعتر وزيت", cuisine:"lebanese", price:1, distance:"near", services:["dine","takeaway"], maxGroup:6, vibes:["light","safe"]},
-];
 
 /* ---------- App state ---------- */
 const S = {
@@ -357,13 +327,10 @@ function topbar(left){
   return `<div class="topbar"><div class="brand"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>وين ناكل؟</div>${left || ""}</div>`;
 }
 function syncNote(){
-  if (store.mode === "shared"){
-    return store.stale
-      ? `<div class="sync"><i class="ti ti-cloud-off" aria-hidden="true"></i>ما قدرنا نوصل للقائمة المشتركة، يمكن تكون قديمة</div>`
-      : `<div class="sync"><i class="ti ti-users" aria-hidden="true"></i>القائمة مشتركة مع الشباب</div>`;
-  }
-  if (store.mode === "local") return `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>القائمة محفوظة على هذا الجهاز</div>`;
-  return "";
+  if (store.mode !== "local") return "";
+  return store.edited
+    ? `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>تعديلاتك محفوظة على هذا الجهاز</div>`
+    : `<div class="sync"><i class="ti ti-list-check" aria-hidden="true"></i>القائمة الأساسية</div>`;
 }
 
 function viewHome(){
@@ -490,7 +457,10 @@ function viewManage(){
     <h1 class="page">مطاعمنا</h1>
     ${syncNote().replace('class="sync"', 'class="sync" style="justify-content:flex-start"')}
     <button class="btn btn-primary" data-act="add" style="margin-top:14px"><i class="ti ti-plus" aria-hidden="true"></i>إضافة مطعم</button>
-    ${store.items.length ? `<div class="list">${rows}</div>` : `<div class="empty"><i class="ti ti-building-store" aria-hidden="true"></i><h2>ابدأوا قائمتكم</h2><p class="muted">أضيفوا المطاعم اللي تروحون لها عادة.</p></div>`}`;
+    ${store.items.length ? `<div class="list">${rows}</div>` : `<div class="empty"><i class="ti ti-building-store" aria-hidden="true"></i><h2>ابدأوا قائمتكم</h2><p class="muted">أضيفوا المطاعم اللي تروحون لها عادة.</p></div>`}
+    ${store.edited ? (S.pendingReset
+      ? `<button class="btn btn-outline" data-act="reset" style="border-color:var(--danger);color:var(--danger)">متأكد؟ بتنمسح تعديلاتك على هذا الجهاز</button>`
+      : `<button class="btn btn-ghost" data-act="askReset"><i class="ti ti-restore" aria-hidden="true"></i>رجّع القائمة الأساسية</button>`) : ""}`;
 }
 
 function viewForm(){
@@ -557,7 +527,7 @@ function startRandom(){
 const actions = {
   start(){ S.A = freshAnswers(); S.step = 0; go("quiz"); },
   home(){ S.pendingDelete = null; go("home"); },
-  manage(){ S.pendingDelete = null; go("manage"); },
+  manage(){ S.pendingDelete = null; S.pendingReset = false; go("manage"); },
   pick(val){
     const key = steps()[S.step];
     if (key === "service") S.A.service = val;
@@ -601,6 +571,8 @@ const actions = {
     S.editing = JSON.parse(JSON.stringify(r)); go("form");
   },
   askDel(id){ S.pendingDelete = id; render(); },
+  askReset(){ S.pendingReset = true; render(); },
+  reset(){ S.pendingReset = false; store.reset(); toast("رجعت القائمة الأساسية"); },
   async del(id){
     S.pendingDelete = null;
     try { await store.remove(id); toast("انحذف"); render(); }
