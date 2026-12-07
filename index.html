@@ -106,6 +106,14 @@ button{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
 .chip.miss{background:var(--danger-soft);color:var(--danger)}
+.cover{margin:-20px -20px 14px;aspect-ratio:16/9;overflow:hidden;border-radius:20px 20px 0 0;background:var(--track)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb{position:relative;width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:22px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.img-preview{position:relative;margin-bottom:10px}
+.img-preview img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm);display:block;background:var(--track)}
+.img-preview button{position:absolute;top:8px;inset-inline-start:8px;background:var(--card);color:var(--danger);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;display:inline-flex;gap:4px;align-items:center}
+.img-actions{display:grid;gap:8px}
 .map-link{display:inline-flex;align-items:center;gap:4px;margin-top:14px;color:var(--accent-ink);font-weight:700;text-decoration:none;font-size:15px}
 .alts-title{font-size:15px;color:var(--muted);margin:18px 0 8px}
 .alt{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;width:100%;text-align:start}
@@ -162,14 +170,14 @@ h1.page{font-size:26px;font-weight:800;margin:0}
 
 /* ---------- Static vocab ---------- */
 const CUISINES = [
-  {k:"burger",  t:"برغر",    i:"burger"},
-  {k:"grill",   t:"مشويات",  i:"meat"},
-  {k:"local",   t:"شعبي",    i:"soup"},
-  {k:"asian",   t:"آسيوي",   i:"bowl-chopsticks"},
+  {k:"burger",  t:"برغر وسندويتشات", i:"burger"},
+  {k:"grill",   t:"مشويات",  i:"grill"},
+  {k:"local",   t:"عيش",     i:"soup"},
+  {k:"shawarma",t:"شاورما وملغوم", i:"baguette"},
   {k:"italian", t:"إيطالي",  i:"pizza"},
   {k:"seafood", t:"بحري",    i:"fish"},
-  {k:"indian",  t:"هندي",    i:"pepper"},
-  {k:"lebanese",t:"لبناني",  i:"salad"},
+  {k:"jbood",   t:"جبود أو كبدة", i:"pepper"},
+  {k:"broasted",t:"بروستد",  i:"meat"},
 ];
 const SERVICES = [
   {k:"dine",     t:"جلسة",  d:"نبي نجلس بالمطعم", i:"armchair"},
@@ -189,7 +197,6 @@ const DISTANCES = [
 const VIBES = [
   {k:"light", t:"خفيف",   q:"شي خفيف",        i:"feather"},
   {k:"heavy", t:"دسم",    q:"شي دسم",          i:"flame"},
-  {k:"safe",  t:"مضمون",  q:"مكان مضمون",      i:"shield-check"},
   {k:"new",   t:"جديد",   q:"نبي نجرب شي جديد", i:"sparkles"},
 ];
 const by = (arr, k) => arr.find(x => x.k === k);
@@ -201,7 +208,32 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $app = document.getElementById("app");
 const people = n => n === 1 ? "شخص واحد" : n === 2 ? "شخصين" : (n >= 3 && n <= 10) ? `${n} أشخاص` : `${n} شخص`;
 function lsGet(k){ try { return localStorage.getItem(k); } catch { return null; } }
-function lsSet(k,v){ try { localStorage.setItem(k,v); } catch {} }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch { return false; } }
+// Image: an https link, a file in the repo's images/ folder, or a photo picked on this device.
+function validImage(s){
+  if (typeof s !== "string") return "";
+  s = s.trim();
+  if (/^https:\/\/\S+$/i.test(s) && s.length <= 2000) return s;
+  if (/^images\/[\w\-. \/؀-ۿ]+\.(jpe?g|png|webp|gif|avif)$/i.test(s) && !s.includes("..")) return s;
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length <= 900000) return s;
+  return "";
+}
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const scale = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.78);
+  } finally { URL.revokeObjectURL(url); }
+}
+const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onerror="this.remove()">`;
+function thumb(r){
+  return `<span class="thumb" aria-hidden="true"><i class="ti ti-${by(CUISINES, r.cuisine).i}"></i>${r.image ? imgTag(r.image) : ""}</span>`;
+}
 let toastTimer;
 function toast(msg){
   const t = document.getElementById("toast");
@@ -226,6 +258,7 @@ function normalize(id, raw){
     services: services.length ? services : ["dine"],
     maxGroup: Math.max(1, Math.min(100, Math.round(Number(raw.maxGroup) || 6))),
     vibes, mapUrl,
+    image: validImage(raw.image),
   };
 }
 
@@ -247,14 +280,19 @@ const store = {
       .sort((a,b) => a.name.localeCompare(b.name, "ar"));
     render();
   },
-  saveLocal(){ lsSet(LS_KEY, JSON.stringify(this.items)); this.edited = true; },
+  saveLocal(prev){
+    if (lsSet(LS_KEY, JSON.stringify(this.items))){ this.edited = true; return; }
+    this.items = prev;                       // storage full or blocked: undo
+    throw { code: "storage" };
+  },
   async save(r){
+    const prev = this.items.slice();
     const i = this.items.findIndex(x => x.id === r.id);
     if (i >= 0) this.items[i] = r; else this.items.push(r);
     this.items.sort((a,b) => a.name.localeCompare(b.name, "ar"));
-    this.saveLocal();
+    this.saveLocal(prev);
   },
-  async remove(id){ this.items = this.items.filter(x => x.id !== id); this.saveLocal(); },
+  async remove(id){ const prev = this.items.slice(); this.items = this.items.filter(x => x.id !== id); this.saveLocal(prev); },
   reset(){ try { localStorage.removeItem(LS_KEY); } catch {} this.edited = false; this.load(BASE); },
 };
 
@@ -427,6 +465,7 @@ function viewResult(){
   const r = main.r;
   return `${bar}
     <article class="result-card ${S.spinning ? "spin" : "pop"}" id="mainCard">
+      ${!S.spinning && r.image ? `<div class="cover">${imgTag(r.image)}</div>` : ""}
       <div class="kicker"><i class="ti ti-${S.pinned ? "dice-5" : "star"}" aria-hidden="true"></i>${S.pinned ? "القرعة اختارت" : "اقتراحنا الليلة"}</div>
       <h2 id="mainName">${esc(r.name)}</h2>
       <div class="meta">${esc(metaLine(r))}</div>
@@ -434,7 +473,7 @@ function viewResult(){
       ${r.mapUrl ? `<a class="map-link" href="${esc(r.mapUrl)}" target="_blank" rel="noopener noreferrer"><i class="ti ti-map-2" aria-hidden="true"></i>افتح بالخريطة</a>` : ""}`}
     </article>
     ${!S.spinning && alts.length ? `<div class="alts-title">أو جربوا:</div>
-      ${alts.map(x => `<button class="alt" data-act="choose" data-val="${esc(x.r.id)}"><i class="ti ti-${by(CUISINES, x.r.cuisine).i}" aria-hidden="true"></i><div><b>${esc(x.r.name)}</b><span>${esc(metaLine(x.r))}</span></div></button>`).join("")}` : ""}
+      ${alts.map(x => `<button class="alt" data-act="choose" data-val="${esc(x.r.id)}">${thumb(x.r)}<div><b>${esc(x.r.name)}</b><span>${esc(metaLine(x.r))}</span></div></button>`).join("")}` : ""}
     <div class="result-actions">
       <button class="btn btn-primary" data-act="confirm" ${S.spinning ? "aria-disabled=\"true\"" : ""}><i class="ti ti-check" aria-hidden="true"></i>اعتمدناه، يلا نروح</button>
       <div class="btn-row">
@@ -447,6 +486,7 @@ function viewResult(){
 
 function viewManage(){
   const rows = store.items.map(r => `<div class="row">
+      ${thumb(r)}
       <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}${r.services.includes("dine") ? " · يكفي " + esc(people(r.maxGroup)) : ""}</span></div>
       <button class="icon-btn" data-act="edit" data-val="${esc(r.id)}" aria-label="تعديل ${esc(r.name)}"><i class="ti ti-edit" aria-hidden="true"></i></button>
       ${S.pendingDelete === r.id
@@ -482,6 +522,14 @@ function viewForm(){
         <button type="button" data-act="fDec" aria-label="نقص">−</button>
       </div></div>` : ""}
     <div class="field"><span class="lbl">الطابع</span>${seg("fVibe", VIBES, k => e.vibes.includes(k), true)}</div>
+    <div class="field"><span class="lbl">صورة المطعم <span class="muted small">(اختياري)</span></span>
+      ${e.image ? `<div class="img-preview">${imgTag(e.image)}<button type="button" data-act="fImgClear"><i class="ti ti-trash" aria-hidden="true"></i>احذف الصورة</button></div>` : ""}
+      <div class="img-actions">
+        <label class="btn btn-outline" for="fImgFile" role="button" tabindex="0"><i class="ti ti-camera" aria-hidden="true"></i>${e.image ? "غيّر الصورة" : "اختر صورة من جوالك"}</label>
+        <input type="file" id="fImgFile" accept="image/*" hidden>
+        <label for="fImgUrl" class="small muted">أو الصق رابط صورة:</label>
+        <input class="input" id="fImgUrl" dir="ltr" inputmode="url" placeholder="https://..." value="${e.image && !e.image.startsWith("data:") ? esc(e.image) : ""}">
+      </div></div>
     <div class="field"><label for="fMap">رابط الخريطة <span class="muted small">(اختياري)</span></label>
       <input class="input" id="fMap" dir="ltr" inputmode="url" placeholder="https://maps.app.goo.gl/..." value="${esc(e.mapUrl)}"></div>
     <div class="err" role="alert">${esc(S.err)}</div>
@@ -498,6 +546,12 @@ function readFormText(){
   const n = document.getElementById("fName"), m = document.getElementById("fMap");
   if (n && S.editing) S.editing.name = n.value;
   if (m && S.editing) S.editing.mapUrl = m.value;
+  const u = document.getElementById("fImgUrl");
+  if (u && S.editing){
+    const v = u.value.trim();
+    if (v) S.editing.image = v;
+    else if (!S.editing.image.startsWith("data:")) S.editing.image = "";
+  }
 }
 
 /* ---------- Actions ---------- */
@@ -563,7 +617,7 @@ const actions = {
     toast(`بالعافية! رايحين ${main.r.name}`);
   },
   add(){
-    S.editing = { id: uid(), name:"", cuisine:"burger", price:2, distance:"near", services:["dine","takeaway"], maxGroup:6, vibes:[], mapUrl:"" };
+    S.editing = { id: uid(), name:"", cuisine:"burger", price:2, distance:"near", services:["dine","takeaway"], maxGroup:6, vibes:[], mapUrl:"", image:"" };
     go("form"); setTimeout(() => document.getElementById("fName")?.focus(), 50);
   },
   edit(id){
@@ -583,6 +637,7 @@ const actions = {
   fDist(v){ S.editing.distance = v; render(); },
   fSvc(v){ const s = S.editing.services, i = s.indexOf(v); if (i >= 0) s.splice(i,1); else s.push(v); render(); },
   fVibe(v){ const s = S.editing.vibes, i = s.indexOf(v); if (i >= 0) s.splice(i,1); else s.push(v); render(); },
+  fImgClear(){ readFormText(); S.editing.image = ""; const u = document.getElementById("fImgUrl"); if (u) u.value = ""; render(); },
   fInc(){ S.editing.maxGroup = Math.min(100, S.editing.maxGroup + 1); render(); },
   fDec(){ S.editing.maxGroup = Math.max(1, S.editing.maxGroup - 1); render(); },
   async saveForm(){
@@ -592,10 +647,13 @@ const actions = {
     if (!e.name){ S.err = "اكتب اسم المطعم"; render(); document.getElementById("fName")?.focus(); return; }
     if (!e.services.length){ S.err = "اختر شي واحد على الأقل: جلسة أو سفري أو توصيل"; render(); return; }
     if (e.mapUrl && !/^https:\/\//i.test(e.mapUrl)){ S.err = "رابط الخريطة لازم يبدأ بـ https://"; render(); return; }
+    if (e.image && !validImage(e.image)){ S.err = "رابط الصورة لازم يبدأ بـ https://"; render(); return; }
     const r = normalize(e.id, e);
     try { await store.save(r); toast("انحفظ"); go("manage"); }
     catch (err) {
-      S.err = err && err.code === "invalid_argument" ? "ما عندك صلاحية تعدّل القائمة. اطلب من صاحب الصفحة يعطيك صلاحية." : "ما قدرنا نحفظ، جرب مرة ثانية";
+      S.err = err && err.code === "storage"
+        ? "ذاكرة الجوال للموقع امتلأت. احذف صور بعض المطاعم أو استخدم رابط صورة بدل ما ترفعها."
+        : "ما قدرنا نحفظ، جرب مرة ثانية";
       render();
     }
   },
@@ -607,8 +665,24 @@ $app.addEventListener("click", ev => {
   const fn = actions[b.dataset.act];
   if (fn) fn(b.dataset.val);
 });
+$app.addEventListener("change", async ev => {
+  if (ev.target.id !== "fImgFile" || !S.editing) return;
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")){ S.err = "اختر ملف صورة"; render(); return; }
+  try {
+    readFormText();
+    S.editing.image = await shrinkImage(file);
+    S.err = "";
+    const u = document.getElementById("fImgUrl"); if (u) u.value = "";
+    render();
+  } catch { S.err = "ما قدرنا نقرأ الصورة، جرب صورة ثانية"; render(); }
+});
+$app.addEventListener("keydown", ev => {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('label[for="fImgFile"]')){ ev.preventDefault(); document.getElementById("fImgFile")?.click(); }
+});
 $app.addEventListener("input", ev => {
-  if (S.err && (ev.target.id === "fName" || ev.target.id === "fMap")){
+  if (S.err && (ev.target.id === "fName" || ev.target.id === "fMap" || ev.target.id === "fImgUrl")){
     S.err = ""; const el = $app.querySelector(".err"); if (el) el.textContent = "";
   }
 });
