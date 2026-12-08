@@ -4,7 +4,7 @@
 // معنى الحقول:
 //   name      اسم المطعم
 //   cuisine   نوع الأكل: burger برغر وسندويتشات | grill مشويات | local عيش | shawarma شاورما وملغوم
-//             italian إيطالي | seafood بحري | jbood جبود أو كبدة | broasted بروستد
+//             italian إيطالي | seafood بحري | jbood كبدة | broasted بروستد
 //   price     السعر: 1 رخيص | 2 متوسط | 3 غالي
 //   distance  المسافة: near قريب | mid متوسط | far بعيد
 //   services  وش يقدم: "dine" جلسة، "takeaway" سفري، "delivery" توصيل

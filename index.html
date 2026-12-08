@@ -1,398 +1,1161 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>وين ناكل؟</title>
-<meta name="description" content="أسئلة سريعة تساعد الشباب يختارون مطعم العشاء من قائمتهم.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<style>
-:root{
-  --bg:#FBF6EF; --card:#FFFFFF; --ink:#2B1D14; --muted:#86695A; --line:#EADBC8;
-  --accent:#E8590C; --accent-hover:#CF4F0A; --on-accent:#FFFFFF;
-  --accent-soft:#FDE8DA; --accent-ink:#9A3A07; --track:#EFE3D3;
-  --danger:#C0392B; --danger-soft:#FBE3E0;
-  --radius:16px; --radius-sm:12px;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#17110E; --card:#231A15; --ink:#F6ECE2; --muted:#B79C89; --line:#3A2C23;
-    --accent:#F26B1D; --accent-hover:#FF7F33; --on-accent:#1A0F08;
-    --accent-soft:#3B2316; --accent-ink:#FFBE94; --track:#3A2C23;
-    --danger:#FF8A7A; --danger-soft:#3A1E1A;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#17110E; --card:#231A15; --ink:#F6ECE2; --muted:#B79C89; --line:#3A2C23;
-  --accent:#F26B1D; --accent-hover:#FF7F33; --on-accent:#1A0F08;
-  --accent-soft:#3B2316; --accent-ink:#FFBE94; --track:#3A2C23;
-  --danger:#FF8A7A; --danger-soft:#3A1E1A;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--ink);
-  font-family:"Tajawal",system-ui,sans-serif; font-size:17px; line-height:1.6;
-  -webkit-tap-highlight-color:transparent; min-height:100vh;
-}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-.app{max-width:480px;margin:0 auto;padding:20px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;min-height:40px}
-.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px}
-.brand i{color:var(--accent);font-size:22px}
-.icon-btn{background:none;border:1px solid var(--line);border-radius:999px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
-.icon-btn:hover{background:var(--accent-soft)}
-.muted{color:var(--muted)}
-.small{font-size:14px}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وين ناكل؟</title>
+  <meta name="description" content="أسئلة سريعة تساعد الشباب يختارون مطعم العشاء من قائمتهم.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #FBF6EF;
+      --card: #FFFFFF;
+      --ink: #2B1D14;
+      --muted: #86695A;
+      --line: #EADBC8;
+      --accent: #E8590C;
+      --accent-hover: #CF4F0A;
+      --on-accent: #FFFFFF;
+      --accent-soft: #FDE8DA;
+      --accent-ink: #9A3A07;
+      --track: #EFE3D3;
+      --danger: #C0392B;
+      --danger-soft: #FBE3E0;
+      --radius: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
 
-/* buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:var(--radius-sm);padding:14px 16px;font-weight:700;font-size:17px;border:1.5px solid transparent;transition:transform .1s, background .15s}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--accent);color:var(--on-accent)}
-.btn-primary:hover{background:var(--accent-hover)}
-.btn-outline{background:transparent;border-color:var(--accent);color:var(--accent)}
-.btn-outline:hover{background:var(--accent-soft)}
-.btn-ghost{background:transparent;color:var(--muted);font-weight:500}
-.btn-ghost:hover{color:var(--ink)}
-.btn-row{display:flex;gap:10px}
-.btn-row .btn{flex:1}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #17110E;
+        --card: #231A15;
+        --ink: #F6ECE2;
+        --muted: #B79C89;
+        --line: #3A2C23;
+        --accent: #F26B1D;
+        --accent-hover: #FF7F33;
+        --on-accent: #1A0F08;
+        --accent-soft: #3B2316;
+        --accent-ink: #FFBE94;
+        --track: #3A2C23;
+        --danger: #FF8A7A;
+        --danger-soft: #3A1E1A;
+        color-scheme: dark;
+      }
+    }
 
-/* home */
-.hero{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 0}
-.hero-icon{width:96px;height:96px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:52px;margin:0 auto 20px}
-.hero h1{font-size:40px;font-weight:800;margin:0 0 6px;line-height:1.2}
-.hero p{margin:0 0 32px;color:var(--muted);font-size:18px}
-.hero .btn-primary{font-size:20px;padding:18px}
-.link-btn{background:none;border:none;color:var(--accent-ink);font-weight:700;margin-top:16px;padding:8px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
-.credit{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px 0 4px;font-size:14px;color:var(--muted)}
-.voice{display:inline-flex;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent-ink);border:none;border-radius:999px;padding:5px 5px 5px 16px;font-weight:700}
-.voice .pi{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
-.bars{display:inline-flex;align-items:center;gap:3px;height:18px}
-.bars i{display:block;width:3px;border-radius:2px;background:currentColor;transform-origin:center}
-.bars i:nth-child(1){height:7px}.bars i:nth-child(2){height:13px}.bars i:nth-child(3){height:18px}.bars i:nth-child(4){height:10px}
-.bars i:nth-child(5){height:15px}.bars i:nth-child(6){height:8px}.bars i:nth-child(7){height:12px}
-.voice.playing .bars i{animation:wave .5s ease-in-out infinite alternate}
-.voice.playing .bars i:nth-child(2n){animation-delay:.15s}.voice.playing .bars i:nth-child(3n){animation-delay:.3s}
-@keyframes wave{to{transform:scaleY(.3)}}
-.sync{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px}
+    :root[data-theme="dark"] {
+      --bg: #17110E;
+      --card: #231A15;
+      --ink: #F6ECE2;
+      --muted: #B79C89;
+      --line: #3A2C23;
+      --accent: #F26B1D;
+      --accent-hover: #FF7F33;
+      --on-accent: #1A0F08;
+      --accent-soft: #3B2316;
+      --accent-ink: #FFBE94;
+      --track: #3A2C23;
+      --danger: #FF8A7A;
+      --danger-soft: #3A1E1A;
+      color-scheme: dark;
+    }
 
-/* quiz */
-.progress-meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
-.track{height:8px;background:var(--track);border-radius:8px;overflow:hidden;margin-bottom:24px}
-.track > div{height:100%;background:var(--accent);border-radius:8px;transition:width .3s}
-.q-title{font-size:26px;font-weight:800;margin:0 0 4px;line-height:1.3}
-.q-sub{color:var(--muted);margin:0 0 18px;font-size:15px}
-.opts{display:grid;gap:10px}
-.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:14px;font-size:17px;font-weight:500;transition:border-color .15s, background .15s}
-.opt i.lead{font-size:24px;color:var(--accent);flex:none}
-.opt .check{margin-inline-start:auto;color:var(--accent);font-size:20px;opacity:0}
-.opt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
-.opt[aria-pressed="true"] .check{opacity:1}
-.opt:hover{border-color:var(--accent)}
-.opt .desc{display:block;font-size:13px;color:var(--muted);font-weight:400}
-.quiz-foot{margin-top:auto;padding-top:24px;display:flex;gap:10px}
-.quiz-foot .btn-ghost{flex:0 0 auto;width:auto}
-.counter{display:flex;align-items:center;justify-content:center;gap:24px;margin:24px 0 8px}
-.counter button{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-size:28px;display:flex;align-items:center;justify-content:center}
-.counter button:active{background:var(--accent-soft)}
-.counter output{font-size:64px;font-weight:800;min-width:110px;text-align:center;line-height:1}
-.counter-label{text-align:center;color:var(--muted)}
-.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
+    * {
+      box-sizing: border-box
+    }
 
-/* result */
-.result-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
-.result-card .kicker{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.result-card h2{font-size:32px;font-weight:800;margin:4px 0 4px;line-height:1.25;word-break:break-word}
-.result-card .meta{color:var(--muted);font-size:15px;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
-.chip.miss{background:var(--danger-soft);color:var(--danger)}
-.cover{margin:-20px -20px 14px;aspect-ratio:16/9;overflow:hidden;border-radius:20px 20px 0 0;background:var(--track)}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb{position:relative;width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:22px}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.img-preview{position:relative;margin-bottom:10px}
-.img-preview img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm);display:block;background:var(--track)}
-.img-preview button{position:absolute;top:8px;inset-inline-start:8px;background:var(--card);color:var(--danger);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;display:inline-flex;gap:4px;align-items:center}
-.img-actions{display:grid;gap:8px}
-.map-link{display:inline-flex;align-items:center;gap:4px;margin-top:14px;color:var(--accent-ink);font-weight:700;text-decoration:none;font-size:15px}
-.alts-title{font-size:15px;color:var(--muted);margin:18px 0 8px}
-.alt{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;width:100%;text-align:start}
-.alt:hover{border-color:var(--accent)}
-.alt i{font-size:22px;color:var(--accent)}
-.alt b{display:block;font-weight:700}
-.alt span{font-size:13px;color:var(--muted)}
-.result-actions{display:grid;gap:10px;margin-top:18px}
-.spin h2{animation:flick .09s linear infinite}
-@keyframes flick{50%{opacity:.55}}
-.pop{animation:pop .35s ease-out}
-@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
-.empty{text-align:center;padding:32px 8px}
-.empty i{font-size:48px;color:var(--accent)}
-.empty h2{font-size:22px;margin:8px 0 4px}
+    html,
+    body {
+      margin: 0;
+      padding: 0
+    }
 
-/* manage */
-.list{display:grid;gap:8px;margin:12px 0 16px}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px}
-.row .info{flex:1;min-width:0}
-.row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row span{font-size:13px;color:var(--muted)}
-.row .icon-btn{width:38px;height:38px;font-size:18px;flex:none}
-.row .del-confirm{border-color:var(--danger);color:var(--danger);width:auto;padding:0 12px;font-size:14px;font-weight:700}
-h1.page{font-size:26px;font-weight:800;margin:0}
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Tajawal", system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
 
-/* form */
-.field{margin-bottom:18px}
-.field > label, .field > .lbl{display:block;font-weight:700;margin-bottom:8px;font-size:15px}
-.input{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;font-size:17px}
-.input:focus{border-color:var(--accent);outline:none}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
-.seg button i{color:var(--accent);font-size:18px}
-.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-.mini-counter{display:flex;align-items:center;gap:14px}
-.mini-counter button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-size:20px;display:flex;align-items:center;justify-content:center}
-.mini-counter output{font-size:24px;font-weight:800;min-width:40px;text-align:center}
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit
+    }
 
-.toast{position:fixed;inset-inline:16px;bottom:20px;max-width:448px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--radius-sm);font-weight:500;text-align:center;transform:translateY(120%);opacity:0;transition:.25s;z-index:10}
-.toast.show{transform:none;opacity:1}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-</style>
+    button {
+      cursor: pointer
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      min-height: 40px
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .brand i {
+      color: var(--accent);
+      font-size: 22px
+    }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--ink)
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-soft)
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .small {
+      font-size: 14px
+    }
+
+    /* buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 17px;
+      border: 1.5px solid transparent;
+      transition: transform .1s, background .15s
+    }
+
+    .btn:active {
+      transform: scale(.98)
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent)
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover)
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-soft)
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink)
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px
+    }
+
+    .btn-row .btn {
+      flex: 1
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    /* home */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 0
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      margin: 0 auto 20px
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height: 1.2
+    }
+
+    .hero p {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 18px
+    }
+
+    .hero .btn-primary {
+      font-size: 20px;
+      padding: 18px
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-ink);
+      font-weight: 700;
+      margin-top: 16px;
+      padding: 8px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center
+    }
+
+    .credit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 0 4px;
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    .voice {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 5px 5px 16px;
+      font-weight: 700
+    }
+
+    .voice .pi {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex: none
+    }
+
+    .bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px
+    }
+
+    .bars i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      transform-origin: center
+    }
+
+    .bars i:nth-child(1) {
+      height: 7px
+    }
+
+    .bars i:nth-child(2) {
+      height: 13px
+    }
+
+    .bars i:nth-child(3) {
+      height: 18px
+    }
+
+    .bars i:nth-child(4) {
+      height: 10px
+    }
+
+    .bars i:nth-child(5) {
+      height: 15px
+    }
+
+    .bars i:nth-child(6) {
+      height: 8px
+    }
+
+    .bars i:nth-child(7) {
+      height: 12px
+    }
+
+    .voice.playing .bars i {
+      animation: wave .5s ease-in-out infinite alternate
+    }
+
+    .voice.playing .bars i:nth-child(2n) {
+      animation-delay: .15s
+    }
+
+    .voice.playing .bars i:nth-child(3n) {
+      animation-delay: .3s
+    }
+
+    @keyframes wave {
+      to {
+        transform: scaleY(.3)
+      }
+    }
+
+    .sync {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px
+    }
+
+    /* quiz */
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    .track {
+      height: 8px;
+      background: var(--track);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px
+    }
+
+    .track>div {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 8px;
+      transition: width .3s
+    }
+
+    .q-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      line-height: 1.3
+    }
+
+    .q-sub {
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-size: 15px
+    }
+
+    .opts {
+      display: grid;
+      gap: 10px
+    }
+
+    .opts.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: start;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 500;
+      transition: border-color .15s, background .15s
+    }
+
+    .opt i.lead {
+      font-size: 24px;
+      color: var(--accent);
+      flex: none
+    }
+
+    .opt .check {
+      margin-inline-start: auto;
+      color: var(--accent);
+      font-size: 20px;
+      opacity: 0
+    }
+
+    .opt[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 700
+    }
+
+    .opt[aria-pressed="true"] .check {
+      opacity: 1
+    }
+
+    .opt:hover {
+      border-color: var(--accent)
+    }
+
+    .opt .desc {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400
+    }
+
+    .quiz-foot {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      gap: 10px
+    }
+
+    .quiz-foot .btn-ghost {
+      flex: 0 0 auto;
+      width: auto
+    }
+
+    .counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin: 24px 0 8px
+    }
+
+    .counter button {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: var(--card);
+      color: var(--accent);
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .counter button:active {
+      background: var(--accent-soft)
+    }
+
+    .counter output {
+      font-size: 64px;
+      font-weight: 800;
+      min-width: 110px;
+      text-align: center;
+      line-height: 1
+    }
+
+    .counter-label {
+      text-align: center;
+      color: var(--muted)
+    }
+
+    .err {
+      color: var(--danger);
+      font-size: 14px;
+      min-height: 20px;
+      margin-top: 8px
+    }
+
+    /* result */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px
+    }
+
+    .result-card .kicker {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .result-card h2 {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 4px 0 4px;
+      line-height: 1.25;
+      word-break: break-word
+    }
+
+    .result-card .meta {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 12px
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .chip.miss {
+      background: var(--danger-soft);
+      color: var(--danger)
+    }
+
+    .cover {
+      margin: -20px -20px 14px;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      border-radius: 20px 20px 0 0;
+      background: var(--track)
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex: none;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 22px
+    }
+
+    .thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .img-preview {
+      position: relative;
+      margin-bottom: 10px
+    }
+
+    .img-preview img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      display: block;
+      background: var(--track)
+    }
+
+    .img-preview button {
+      position: absolute;
+      top: 8px;
+      inset-inline-start: 8px;
+      background: var(--card);
+      color: var(--danger);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      gap: 4px;
+      align-items: center
+    }
+
+    .img-actions {
+      display: grid;
+      gap: 8px
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      color: var(--accent-ink);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 15px
+    }
+
+    .alts-title {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 18px 0 8px
+    }
+
+    .alt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      width: 100%;
+      text-align: start
+    }
+
+    .alt:hover {
+      border-color: var(--accent)
+    }
+
+    .alt i {
+      font-size: 22px;
+      color: var(--accent)
+    }
+
+    .alt b {
+      display: block;
+      font-weight: 700
+    }
+
+    .alt span {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px
+    }
+
+    .spin h2 {
+      animation: flick .09s linear infinite
+    }
+
+    @keyframes flick {
+      50% {
+        opacity: .55
+      }
+    }
+
+    .pop {
+      animation: pop .35s ease-out
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(.94)
+      }
+
+      60% {
+        transform: scale(1.03)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 8px
+    }
+
+    .empty i {
+      font-size: 48px;
+      color: var(--accent)
+    }
+
+    .empty h2 {
+      font-size: 22px;
+      margin: 8px 0 4px
+    }
+
+    /* manage */
+    .list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 16px
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px
+    }
+
+    .row .info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .row b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .row span {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .row .icon-btn {
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      flex: none
+    }
+
+    .row .del-confirm {
+      border-color: var(--danger);
+      color: var(--danger);
+      width: auto;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    h1.page {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0
+    }
+
+    /* form */
+    .field {
+      margin-bottom: 18px
+    }
+
+    .field>label,
+    .field>.lbl {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 15px
+    }
+
+    .input {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 17px
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      outline: none
+    }
+
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .seg button {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .seg button i {
+      color: var(--accent);
+      font-size: 18px
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700
+    }
+
+    .mini-counter {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .mini-counter button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: var(--card);
+      color: var(--accent);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .mini-counter output {
+      font-size: 24px;
+      font-weight: 800;
+      min-width: 40px;
+      text-align: center
+    }
+
+    .toast {
+      position: fixed;
+      inset-inline: 16px;
+      bottom: 20px;
+      max-width: 448px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      text-align: center;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: .25s;
+      z-index: 10
+    }
+
+    .toast.show {
+      transform: none;
+      opacity: 1
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
 </head>
+
 <body>
-<main class="app" id="app" aria-live="polite"></main>
-<div class="toast" id="toast" role="status"></div>
+  <main class="app" id="app" aria-live="polite"></main>
+  <div class="toast" id="toast" role="status"></div>
 
-<script src="restaurants.js"></script>
-<script>
-(() => {
-"use strict";
+  <script src="restaurants.js"></script>
+  <script>
+    (() => {
+      "use strict";
 
-/* ---------- Static vocab ---------- */
-const CUISINES = [
-  {k:"burger",  t:"برغر وسندويتشات", i:"burger"},
-  {k:"grill",   t:"مشويات",  i:"grill"},
-  {k:"local",   t:"عيش",     i:"soup"},
-  {k:"shawarma",t:"شاورما وملغوم", i:"baguette"},
-  {k:"italian", t:"إيطالي",  i:"pizza"},
-  {k:"seafood", t:"بحري",    i:"fish"},
-  {k:"jbood",   t:"جبود أو كبدة", i:"pepper"},
-  {k:"broasted",t:"بروستد",  i:"meat"},
-];
-const SERVICES = [
-  {k:"dine",     t:"جلسة",  d:"نبي نجلس بالمطعم", i:"armchair"},
-  {k:"takeaway", t:"سفري",  d:"ناخذه ونروح",       i:"paper-bag"},
-  {k:"delivery", t:"توصيل", d:"يوصلنا لين عندنا",  i:"moped"},
-];
-const PRICES = [
-  {k:1, t:"رخيص",  i:"coin"},
-  {k:2, t:"متوسط", i:"coins"},
-  {k:3, t:"غالي",  i:"diamond"},
-];
-const DISTANCES = [
-  {k:"near", t:"قريب",  n:0},
-  {k:"mid",  t:"متوسط", n:1},
-  {k:"far",  t:"بعيد",  n:2},
-];
-const VIBES = [
-  {k:"light", t:"خفيف",   q:"شي خفيف",        i:"feather"},
-  {k:"heavy", t:"دسم",    q:"شي دسم",          i:"flame"},
-  {k:"new",   t:"جديد",   q:"نبي نجرب شي جديد", i:"sparkles"},
-];
-const by = (arr, k) => arr.find(x => x.k === k);
-const LS_KEY = "wainnakel.restaurants.v1";
-const LS_LAST = "wainnakel.lastPick";
+      /* ---------- Static vocab ---------- */
+      const CUISINES = [
+        { k: "burger", t: "برغر وسندويتشات", i: "burger" },
+        { k: "grill", t: "مشويات", i: "grill" },
+        { k: "local", t: "عيش", i: "soup" },
+        { k: "shawarma", t: "شاورما وملغوم", i: "baguette" },
+        { k: "italian", t: "إيطالي", i: "pizza" },
+        { k: "seafood", t: "بحري", i: "fish" },
+        { k: "jbood", t: "كبدة", i: "pepper" },
+        { k: "broasted", t: "بروستد", i: "meat" },
+      ];
+      const SERVICES = [
+        { k: "dine", t: "جلسة", d: "نبي نقعد بالمطعم", i: "armchair" },
+        { k: "takeaway", t: "سفري", d: "ناخذه ونروح", i: "paper-bag" },
+        { k: "delivery", t: "توصيل", d: "يوصلنا لين عندنا", i: "moped" },
+      ];
+      const PRICES = [
+        { k: 1, t: "رخيص", i: "coin" },
+        { k: 2, t: "متوسط", i: "coins" },
+        { k: 3, t: "غالي", i: "diamond" },
+      ];
+      const DISTANCES = [
+        { k: "near", t: "قريب", n: 0 },
+        { k: "mid", t: "متوسط", n: 1 },
+        { k: "far", t: "بعيد", n: 2 },
+      ];
+      const VIBES = [
+        { k: "light", t: "خفيف", q: "شي خفيف", i: "feather" },
+        { k: "heavy", t: "دسم", q: "شي دسم", i: "flame" },
+        { k: "new", t: "جديد", q: "نبي نجرب شي جديد", i: "sparkles" },
+      ];
+      const by = (arr, k) => arr.find(x => x.k === k);
+      const LS_KEY = "wainnakel.restaurants.v1";
+      const LS_LAST = "wainnakel.lastPick";
 
-/* ---------- Helpers ---------- */
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $app = document.getElementById("app");
-const people = n => n === 1 ? "شخص واحد" : n === 2 ? "شخصين" : (n >= 3 && n <= 10) ? `${n} أشخاص` : `${n} شخص`;
-function lsGet(k){ try { return localStorage.getItem(k); } catch { return null; } }
-function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch { return false; } }
-// Image: an https link, a file in the repo's images/ folder, or a photo picked on this device.
-function validImage(s){
-  if (typeof s !== "string") return "";
-  s = s.trim();
-  if (/^https:\/\/\S+$/i.test(s) && s.length <= 2000) return s;
-  if (/^images\/[\w\-. \/؀-ۿ]+\.(jpe?g|png|webp|gif|avif)$/i.test(s) && !s.includes("..")) return s;
-  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length <= 900000) return s;
-  return "";
-}
-async function shrinkImage(file){
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const scale = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.78);
-  } finally { URL.revokeObjectURL(url); }
-}
-const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onerror="this.remove()">`;
-function thumb(r){
-  return `<span class="thumb" aria-hidden="true"><i class="ti ti-${by(CUISINES, r.cuisine).i}"></i>${r.image ? imgTag(r.image) : ""}</span>`;
-}
-let toastTimer;
-function toast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
-}
-function uid(){ return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+      /* ---------- Helpers ---------- */
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const $app = document.getElementById("app");
+      const people = n => n === 1 ? "شخص واحد" : n === 2 ? "شخصين" : (n >= 3 && n <= 10) ? `${n} أشخاص` : `${n} شخص`;
+      function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+      // Image: an https link, a file in the repo's images/ folder, or a photo picked on this device.
+      function validImage(s) {
+        if (typeof s !== "string") return "";
+        s = s.trim();
+        if (/^https:\/\/\S+$/i.test(s) && s.length <= 2000) return s;
+        if (/^images\/[\w\-. \/؀-ۿ]+\.(jpe?g|png|webp|gif|avif)$/i.test(s) && !s.includes("..")) return s;
+        if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length <= 900000) return s;
+        return "";
+      }
+      async function shrinkImage(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+          const scale = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", 0.78);
+        } finally { URL.revokeObjectURL(url); }
+      }
+      const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onerror="this.remove()">`;
+      function thumb(r) {
+        return `<span class="thumb" aria-hidden="true"><i class="ti ti-${by(CUISINES, r.cuisine).i}"></i>${r.image ? imgTag(r.image) : ""}</span>`;
+      }
+      let toastTimer;
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+      function uid() { return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-function normalize(id, raw){
-  if (!raw || typeof raw !== "object") return null;
-  const name = String(raw.name || "").trim().slice(0, 60);
-  if (!name) return null;
-  const services = Array.isArray(raw.services) ? raw.services.filter(s => by(SERVICES, s)) : [];
-  const vibes = Array.isArray(raw.vibes) ? raw.vibes.filter(v => by(VIBES, v)) : [];
-  const price = [1,2,3].includes(Number(raw.price)) ? Number(raw.price) : 2;
-  const mapUrl = typeof raw.mapUrl === "string" && /^https:\/\//i.test(raw.mapUrl) ? raw.mapUrl.slice(0, 500) : "";
-  return {
-    id, name,
-    cuisine: by(CUISINES, raw.cuisine) ? raw.cuisine : "local",
-    price,
-    distance: by(DISTANCES, raw.distance) ? raw.distance : "mid",
-    services: services.length ? services : ["dine"],
-    maxGroup: Math.max(1, Math.min(100, Math.round(Number(raw.maxGroup) || 6))),
-    vibes, mapUrl,
-    image: validImage(raw.image),
-  };
-}
+      function normalize(id, raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const name = String(raw.name || "").trim().slice(0, 60);
+        if (!name) return null;
+        const services = Array.isArray(raw.services) ? raw.services.filter(s => by(SERVICES, s)) : [];
+        const vibes = Array.isArray(raw.vibes) ? raw.vibes.filter(v => by(VIBES, v)) : [];
+        const price = [1, 2, 3].includes(Number(raw.price)) ? Number(raw.price) : 2;
+        const mapUrl = typeof raw.mapUrl === "string" && /^https:\/\//i.test(raw.mapUrl) ? raw.mapUrl.slice(0, 500) : "";
+        return {
+          id, name,
+          cuisine: by(CUISINES, raw.cuisine) ? raw.cuisine : "local",
+          price,
+          distance: by(DISTANCES, raw.distance) ? raw.distance : "mid",
+          services: services.length ? services : ["dine"],
+          maxGroup: Math.max(1, Math.min(100, Math.round(Number(raw.maxGroup) || 6))),
+          vibes, mapUrl,
+          image: validImage(raw.image),
+        };
+      }
 
-/* ---------- Storage: base list from restaurants.js, edits saved on this device ---------- */
-const BASE = Array.isArray(window.RESTAURANTS) ? window.RESTAURANTS : [];
-const store = {
-  mode: "loading",     // loading | local
-  items: [],
-  edited: false,       // true when this device has its own edited copy
-  init(){
-    let list = null;
-    try { list = JSON.parse(lsGet(LS_KEY) || "null"); } catch {}
-    this.edited = Array.isArray(list);
-    this.load(this.edited ? list : BASE);
-  },
-  load(list){
-    this.mode = "local";
-    this.items = list.map((r, i) => normalize(r.id || "base" + i, r)).filter(Boolean)
-      .sort((a,b) => a.name.localeCompare(b.name, "ar"));
-    render();
-  },
-  saveLocal(prev){
-    if (lsSet(LS_KEY, JSON.stringify(this.items))){ this.edited = true; return; }
-    this.items = prev;                       // storage full or blocked: undo
-    throw { code: "storage" };
-  },
-  async save(r){
-    const prev = this.items.slice();
-    const i = this.items.findIndex(x => x.id === r.id);
-    if (i >= 0) this.items[i] = r; else this.items.push(r);
-    this.items.sort((a,b) => a.name.localeCompare(b.name, "ar"));
-    this.saveLocal(prev);
-  },
-  async remove(id){ const prev = this.items.slice(); this.items = this.items.filter(x => x.id !== id); this.saveLocal(prev); },
-  reset(){ try { localStorage.removeItem(LS_KEY); } catch {} this.edited = false; this.load(BASE); },
-};
+      /* ---------- Storage: base list from restaurants.js, edits saved on this device ---------- */
+      const BASE = Array.isArray(window.RESTAURANTS) ? window.RESTAURANTS : [];
+      const store = {
+        mode: "loading",     // loading | local
+        items: [],
+        edited: false,       // true when this device has its own edited copy
+        init() {
+          let list = null;
+          try { list = JSON.parse(lsGet(LS_KEY) || "null"); } catch { }
+          this.edited = Array.isArray(list);
+          this.load(this.edited ? list : BASE);
+        },
+        load(list) {
+          this.mode = "local";
+          this.items = list.map((r, i) => normalize(r.id || "base" + i, r)).filter(Boolean)
+            .sort((a, b) => a.name.localeCompare(b.name, "ar"));
+          render();
+        },
+        saveLocal(prev) {
+          if (lsSet(LS_KEY, JSON.stringify(this.items))) { this.edited = true; return; }
+          this.items = prev;                       // storage full or blocked: undo
+          throw { code: "storage" };
+        },
+        async save(r) {
+          const prev = this.items.slice();
+          const i = this.items.findIndex(x => x.id === r.id);
+          if (i >= 0) this.items[i] = r; else this.items.push(r);
+          this.items.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+          this.saveLocal(prev);
+        },
+        async remove(id) { const prev = this.items.slice(); this.items = this.items.filter(x => x.id !== id); this.saveLocal(prev); },
+        reset() { try { localStorage.removeItem(LS_KEY); } catch { } this.edited = false; this.load(BASE); },
+      };
 
-/* ---------- App state ---------- */
-const S = {
-  view: "home",
-  step: 0,
-  A: freshAnswers(),
-  ranked: [], idx: 0, pinned: null, spinning: false,
-  editing: null, pendingDelete: null, err: "",
-};
-function freshAnswers(){ return { service:null, group:4, cuisines:[], price:0, distance:null, mood:null }; }
-function steps(){
-  const s = ["service"];
-  if (S.A.service === "dine") s.push("group");
-  return s.concat(["cuisine","price","distance","mood"]);
-}
-function go(view){ S.view = view; S.err = ""; render(); window.scrollTo(0,0); }
+      /* ---------- App state ---------- */
+      const S = {
+        view: "home",
+        step: 0,
+        A: freshAnswers(),
+        ranked: [], idx: 0, pinned: null, spinning: false,
+        editing: null, pendingDelete: null, err: "",
+      };
+      function freshAnswers() { return { service: null, group: 4, cuisines: [], price: 0, distance: null, mood: null }; }
+      function steps() {
+        const s = ["service"];
+        if (S.A.service === "dine") s.push("group");
+        return s.concat(["cuisine", "price", "distance", "mood"]);
+      }
+      function go(view) { S.view = view; S.err = ""; render(); window.scrollTo(0, 0); }
 
-/* ---------- Recommendation ---------- */
-function evaluate(r){
-  const A = S.A, reasons = [], misses = [];
-  let ok = true, score = 0;
-  if (!r.services.includes(A.service)){ ok = false; misses.push("ما فيه " + by(SERVICES, A.service).t); }
-  if (A.service === "dine"){
-    if (r.maxGroup < A.group){ ok = false; misses.push(`الجلسة تكفي ${people(r.maxGroup)} بس`); }
-    else reasons.push("يكفي " + people(A.group));
-  } else if (r.services.includes(A.service)) reasons.push("فيه " + by(SERVICES, A.service).t);
+      /* ---------- Recommendation ---------- */
+      function evaluate(r) {
+        const A = S.A, reasons = [], misses = [];
+        let ok = true, score = 0;
+        if (!r.services.includes(A.service)) { ok = false; misses.push("ما فيه " + by(SERVICES, A.service).t); }
+        if (A.service === "dine") {
+          if (r.maxGroup < A.group) { ok = false; misses.push(`الجلسة تكفي ${people(r.maxGroup)} بس`); }
+          else reasons.push("يكفي " + people(A.group));
+        } else if (r.services.includes(A.service)) reasons.push("فيه " + by(SERVICES, A.service).t);
 
-  if (A.cuisines.length){
-    if (A.cuisines.includes(r.cuisine)){ score += 3; reasons.push(by(CUISINES, r.cuisine).t); }
-  } else score += 1;
+        if (A.cuisines.length) {
+          if (A.cuisines.includes(r.cuisine)) { score += 3; reasons.push(by(CUISINES, r.cuisine).t); }
+        } else score += 1;
 
-  if (A.price){
-    const d = Math.abs(r.price - A.price);
-    if (d === 0){ score += 2; reasons.push("سعره " + by(PRICES, r.price).t); }
-    else if (d === 1) score += 1;
-  } else score += 1;
+        if (A.price) {
+          const d = Math.abs(r.price - A.price);
+          if (d === 0) { score += 2; reasons.push("سعره " + by(PRICES, r.price).t); }
+          else if (d === 1) score += 1;
+        } else score += 1;
 
-  if (A.distance){
-    const n = by(DISTANCES, r.distance).n;
-    const limit = A.distance === "near" ? 0 : 1;
-    if (n <= limit){ score += 2; reasons.push(by(DISTANCES, r.distance).t); }
-    else if (n === limit + 1) score += 1;
-  } else score += 1;
+        if (A.distance) {
+          const n = by(DISTANCES, r.distance).n;
+          const limit = A.distance === "near" ? 0 : 1;
+          if (n <= limit) { score += 2; reasons.push(by(DISTANCES, r.distance).t); }
+          else if (n === limit + 1) score += 1;
+        } else score += 1;
 
-  if (A.mood){
-    if (r.vibes.includes(A.mood)){ score += 2; reasons.push(by(VIBES, A.mood).t); }
-  } else score += 1;
+        if (A.mood) {
+          if (r.vibes.includes(A.mood)) { score += 2; reasons.push(by(VIBES, A.mood).t); }
+        } else score += 1;
 
-  if (r.id === lsGet(LS_LAST)) score -= 1.5;
-  score += Math.random() * 0.4;
-  return { r, ok, score, reasons, misses };
-}
-function computeResults(){
-  const all = store.items.map(evaluate).sort((a,b) => b.score - a.score);
-  S.ranked = all.filter(x => x.ok);
-  const gap = x => S.A.service === "dine" ? Math.max(0, S.A.group - x.r.maxGroup) : 0;
-  S.near = all.filter(x => !x.ok)
-    .sort((a,b) => a.misses.length - b.misses.length || gap(a) - gap(b) || b.score - a.score)
-    .slice(0, 2);
-  S.idx = 0; S.pinned = null;
-}
-function metaLine(r){
-  return `${by(CUISINES, r.cuisine).t} · ${by(PRICES, r.price).t} · ${by(DISTANCES, r.distance).t}`;
-}
+        if (r.id === lsGet(LS_LAST)) score -= 1.5;
+        score += Math.random() * 0.4;
+        return { r, ok, score, reasons, misses };
+      }
+      function computeResults() {
+        const all = store.items.map(evaluate).sort((a, b) => b.score - a.score);
+        S.ranked = all.filter(x => x.ok);
+        const gap = x => S.A.service === "dine" ? Math.max(0, S.A.group - x.r.maxGroup) : 0;
+        S.near = all.filter(x => !x.ok)
+          .sort((a, b) => a.misses.length - b.misses.length || gap(a) - gap(b) || b.score - a.score)
+          .slice(0, 2);
+        S.idx = 0; S.pinned = null;
+      }
+      function metaLine(r) {
+        return `${by(CUISINES, r.cuisine).t} · ${by(PRICES, r.price).t} · ${by(DISTANCES, r.distance).t}`;
+      }
 
-/* ---------- Views ---------- */
-function topbar(left){
-  return `<div class="topbar"><div class="brand"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>وين ناكل؟</div>${left || ""}</div>`;
-}
-function syncNote(){
-  if (store.mode !== "local") return "";
-  return store.edited
-    ? `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>تعديلاتك محفوظة على هذا الجهاز</div>`
-    : `<div class="sync"><i class="ti ti-list-check" aria-hidden="true"></i>القائمة الأساسية</div>`;
-}
+      /* ---------- Views ---------- */
+      function topbar(left) {
+        return `<div class="topbar"><div class="brand"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>وين ناكل؟</div>${left || ""}</div>`;
+      }
+      function syncNote() {
+        if (store.mode !== "local") return "";
+        return store.edited
+          ? `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>تعديلاتك محفوظة على هذا الجهاز</div>`
+          : `<div class="sync"><i class="ti ti-list-check" aria-hidden="true"></i>القائمة الأساسية</div>`;
+      }
 
-function viewHome(){
-  const n = store.items.length;
-  if (store.mode === "loading") {
-    return `${topbar()}<div class="hero"><div class="hero-icon"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div><p>نجهّز القائمة…</p></div>`;
-  }
-  return `${topbar()}
+      function viewHome() {
+        const n = store.items.length;
+        if (store.mode === "loading") {
+          return `${topbar()}<div class="hero"><div class="hero-icon"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div><p>نجهّز القائمة…</p></div>`;
+        }
+        return `${topbar()}
   <section class="hero">
     <div class="hero-icon"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div>
     <h1>وين ناكل؟</h1>
     <p>كم سؤال سريع ونحسمها، بدون نقاش ساعة</p>
     ${n ? `<button class="btn btn-primary" data-act="start"><i class="ti ti-player-play" aria-hidden="true"></i>يلا نختار</button>`
-        : `<button class="btn btn-primary" data-act="add"><i class="ti ti-plus" aria-hidden="true"></i>أضف أول مطعم</button>
+            : `<button class="btn btn-primary" data-act="add"><i class="ti ti-plus" aria-hidden="true"></i>أضف أول مطعم</button>
            <p class="small muted" style="margin:12px 0 0">القائمة فاضية. أضيفوا مطاعمكم المفضلة وبعدها نختار منها.</p>`}
     <button class="link-btn" data-act="manage"><i class="ti ti-list" aria-hidden="true"></i>مطاعمنا (${n})</button>
     ${syncNote()}
@@ -404,59 +1167,59 @@ function viewHome(){
       <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </button>
   </footer>`;
-}
+      }
 
-function optBtn(act, val, title, icon, pressed, desc){
-  return `<button class="opt" data-act="${act}" data-val="${esc(val)}" aria-pressed="${pressed ? "true" : "false"}">
+      function optBtn(act, val, title, icon, pressed, desc) {
+        return `<button class="opt" data-act="${act}" data-val="${esc(val)}" aria-pressed="${pressed ? "true" : "false"}">
     <i class="ti ti-${icon} lead" aria-hidden="true"></i>
     <span>${esc(title)}${desc ? `<span class="desc">${esc(desc)}</span>` : ""}</span>
     <i class="ti ti-check check" aria-hidden="true"></i></button>`;
-}
+      }
 
-function viewQuiz(){
-  const st = steps(), key = st[S.step], A = S.A;
-  const pct = Math.round(((S.step) / st.length) * 100);
-  let body = "", needNext = false;
-  switch (key){
-    case "service":
-      body = `<h2 class="q-title">وش ناوين عليه؟</h2><p class="q-sub">نجلس بالمطعم ولا ناخذه معنا؟</p>
+      function viewQuiz() {
+        const st = steps(), key = st[S.step], A = S.A;
+        const pct = Math.round(((S.step) / st.length) * 100);
+        let body = "", needNext = false;
+        switch (key) {
+          case "service":
+            body = `<h2 class="q-title">شنو ناوين عليه؟</h2><p class="q-sub">نقعد بالمطعم ولا ناخذه معانه؟</p>
         <div class="opts">${SERVICES.map(s => optBtn("pick", s.k, s.t, s.i, A.service === s.k, s.d)).join("")}</div>`;
-      break;
-    case "group":
-      needNext = true;
-      body = `<h2 class="q-title">كم عددكم؟</h2><p class="q-sub">عشان نشوف أي مطعم جلساته تكفيكم</p>
+            break;
+          case "group":
+            needNext = true;
+            body = `<h2 class="q-title">كم عددكم؟</h2><p class="q-sub">عشان نشوف أي مطعم جلساته تكفيكم</p>
         <div class="counter">
           <button data-act="inc" aria-label="زيادة">+</button>
           <output aria-live="polite">${A.group}</output>
           <button data-act="dec" aria-label="نقص">−</button>
         </div>
         <div class="counter-label">${people(A.group)}</div>`;
-      break;
-    case "cuisine":
-      needNext = true;
-      body = `<h2 class="q-title">وش نوع الأكل؟</h2><p class="q-sub">اختاروا اللي يعجبكم، تقدرون تختارون أكثر من واحد</p>
+            break;
+          case "cuisine":
+            needNext = true;
+            body = `<h2 class="q-title">شنو نوع الأكل؟</h2><p class="q-sub">اختاروا اللي يعجبكم، تقدرون تختارون أكثر من واحد</p>
         <div class="opts two">${CUISINES.map(c => optBtn("toggleCuisine", c.k, c.t, c.i, A.cuisines.includes(c.k))).join("")}</div>
         <div class="opts" style="margin-top:10px">${optBtn("anyCuisine", "", "أي شي، ما تفرق", "arrows-shuffle", A.cuisines.length === 0)}</div>`;
-      break;
-    case "price":
-      body = `<h2 class="q-title">الميزانية؟</h2><p class="q-sub">كم ناوين تصرفون الليلة</p>
+            break;
+          case "price":
+            body = `<h2 class="q-title">الميزانية؟</h2><p class="q-sub">كم ناوين تصرفون الليلة</p>
         <div class="opts">${PRICES.map(p => optBtn("pick", p.k, p.t, p.i, A.price === p.k)).join("")}
         ${optBtn("pick", 0, "ما تفرق", "arrows-shuffle", false)}</div>`;
-      break;
-    case "distance":
-      body = `<h2 class="q-title">المسافة؟</h2><p class="q-sub">كم مستعدين تمشون</p>
+            break;
+          case "distance":
+            body = `<h2 class="q-title">المسافة؟</h2><p class="q-sub">كم مستعدين تمشون</p>
         <div class="opts">
           ${optBtn("pick", "near", "قريب", "map-pin", A.distance === "near", "لا نبعد")}
           ${optBtn("pick", "mid", "متوسط", "route", A.distance === "mid", "مشوار معقول")}
           ${optBtn("pick", "", "ما تفرق", "arrows-shuffle", false, "لو بآخر الدنيا")}</div>`;
-      break;
-    case "mood":
-      body = `<h2 class="q-title">وش المزاج؟</h2><p class="q-sub">آخر سؤال</p>
+            break;
+          case "mood":
+            body = `<h2 class="q-title">شنو المزاج؟</h2><p class="q-sub">آخر سؤال</p>
         <div class="opts">${VIBES.map(v => optBtn("pick", v.k, v.q, v.i, A.mood === v.k)).join("")}
         ${optBtn("pick", "", "ما تفرق", "arrows-shuffle", false)}</div>`;
-      break;
-  }
-  return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-x" aria-hidden="true"></i></button>`)}
+            break;
+        }
+        return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-x" aria-hidden="true"></i></button>`)}
     <div class="progress-meta"><span>سؤال ${S.step + 1} من ${st.length}</span></div>
     <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${Math.max(pct, 6)}%"></div></div>
     ${body}
@@ -465,22 +1228,22 @@ function viewQuiz(){
       ${S.step > 0 ? `<button class="btn btn-ghost" data-act="back"><i class="ti ti-arrow-right" aria-hidden="true"></i>رجوع</button>` : ""}
       ${needNext ? `<button class="btn btn-primary" data-act="next">${S.step === st.length - 1 ? "شوف النتيجة" : "التالي"}<i class="ti ti-arrow-left" aria-hidden="true"></i></button>` : ""}
     </div>`;
-}
+      }
 
-function viewResult(){
-  const bar = topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-home" aria-hidden="true"></i></button>`);
-  if (!S.ranked.length){
-    return `${bar}<div class="empty"><i class="ti ti-mood-sad" aria-hidden="true"></i>
+      function viewResult() {
+        const bar = topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-home" aria-hidden="true"></i></button>`);
+        if (!S.ranked.length) {
+          return `${bar}<div class="empty"><i class="ti ti-mood-sad" aria-hidden="true"></i>
       <h2>ما فيه مطعم يناسبكم بالضبط</h2><p class="muted">خففوا الشروط شوي، أو جربوا واحد من هذول:</p></div>
       ${S.near.map(x => `<div class="result-card"><h2 style="font-size:22px">${esc(x.r.name)}</h2>
         <div class="meta">${esc(metaLine(x.r))}</div>
         <div class="chips">${x.misses.map(m => `<span class="chip miss"><i class="ti ti-x" aria-hidden="true"></i>${esc(m)}</span>`).join("")}</div></div>`).join("")}
       <div class="result-actions"><button class="btn btn-primary" data-act="start"><i class="ti ti-refresh" aria-hidden="true"></i>نعيد الأسئلة</button></div>`;
-  }
-  const main = S.pinned || S.ranked[S.idx % S.ranked.length];
-  const alts = S.ranked.filter(x => x !== main).slice(0, 2);
-  const r = main.r;
-  return `${bar}
+        }
+        const main = S.pinned || S.ranked[S.idx % S.ranked.length];
+        const alts = S.ranked.filter(x => x !== main).slice(0, 2);
+        const r = main.r;
+        return `${bar}
     <article class="result-card ${S.spinning ? "spin" : "pop"}" id="mainCard">
       ${!S.spinning && r.image ? `<div class="cover">${imgTag(r.image)}</div>` : ""}
       <div class="kicker"><i class="ti ti-${S.pinned ? "dice-5" : "star"}" aria-hidden="true"></i>${S.pinned ? "القرعة اختارت" : "اقتراحنا الليلة"}</div>
@@ -499,39 +1262,39 @@ function viewResult(){
       </div>
       <button class="btn btn-ghost" data-act="start">نعيد الأسئلة</button>
     </div>`;
-}
+      }
 
-function viewManage(){
-  const rows = store.items.map(r => `<div class="row">
+      function viewManage() {
+        const rows = store.items.map(r => `<div class="row">
       ${thumb(r)}
       <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}${r.services.includes("dine") ? " · يكفي " + esc(people(r.maxGroup)) : ""}</span></div>
       <button class="icon-btn" data-act="edit" data-val="${esc(r.id)}" aria-label="تعديل ${esc(r.name)}"><i class="ti ti-edit" aria-hidden="true"></i></button>
       ${S.pendingDelete === r.id
-        ? `<button class="icon-btn del-confirm" data-act="del" data-val="${esc(r.id)}">متأكد؟</button>`
-        : `<button class="icon-btn" data-act="askDel" data-val="${esc(r.id)}" aria-label="حذف ${esc(r.name)}"><i class="ti ti-trash" aria-hidden="true"></i></button>`}
+            ? `<button class="icon-btn del-confirm" data-act="del" data-val="${esc(r.id)}">متأكد؟</button>`
+            : `<button class="icon-btn" data-act="askDel" data-val="${esc(r.id)}" aria-label="حذف ${esc(r.name)}"><i class="ti ti-trash" aria-hidden="true"></i></button>`}
     </div>`).join("");
-  return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
+        return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
     <h1 class="page">مطاعمنا</h1>
     ${syncNote().replace('class="sync"', 'class="sync" style="justify-content:flex-start"')}
     <button class="btn btn-primary" data-act="add" style="margin-top:14px"><i class="ti ti-plus" aria-hidden="true"></i>إضافة مطعم</button>
     ${store.items.length ? `<div class="list">${rows}</div>` : `<div class="empty"><i class="ti ti-building-store" aria-hidden="true"></i><h2>ابدأوا قائمتكم</h2><p class="muted">أضيفوا المطاعم اللي تروحون لها عادة.</p></div>`}
     ${store.edited ? (S.pendingReset
-      ? `<button class="btn btn-outline" data-act="reset" style="border-color:var(--danger);color:var(--danger)">متأكد؟ بتنمسح تعديلاتك على هذا الجهاز</button>`
-      : `<button class="btn btn-ghost" data-act="askReset"><i class="ti ti-restore" aria-hidden="true"></i>رجّع القائمة الأساسية</button>`) : ""}`;
-}
+            ? `<button class="btn btn-outline" data-act="reset" style="border-color:var(--danger);color:var(--danger)">متأكد؟ بتنمسح تعديلاتك على هذا الجهاز</button>`
+            : `<button class="btn btn-ghost" data-act="askReset"><i class="ti ti-restore" aria-hidden="true"></i>رجّع القائمة الأساسية</button>`) : ""}`;
+      }
 
-function viewForm(){
-  const e = S.editing;
-  const seg = (act, arr, isOn, withIcon) => `<div class="seg">${arr.map(x =>
-    `<button type="button" data-act="${act}" data-val="${esc(x.k)}" aria-pressed="${isOn(x.k) ? "true" : "false"}">${withIcon && x.i ? `<i class="ti ti-${x.i}" aria-hidden="true"></i>` : ""}${esc(x.t)}</button>`).join("")}</div>`;
-  return `${topbar(`<button class="icon-btn" data-act="manage" aria-label="رجوع"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
+      function viewForm() {
+        const e = S.editing;
+        const seg = (act, arr, isOn, withIcon) => `<div class="seg">${arr.map(x =>
+          `<button type="button" data-act="${act}" data-val="${esc(x.k)}" aria-pressed="${isOn(x.k) ? "true" : "false"}">${withIcon && x.i ? `<i class="ti ti-${x.i}" aria-hidden="true"></i>` : ""}${esc(x.t)}</button>`).join("")}</div>`;
+        return `${topbar(`<button class="icon-btn" data-act="manage" aria-label="رجوع"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
     <h1 class="page" style="margin-bottom:18px">${e.id && store.items.some(x => x.id === e.id) ? "تعديل مطعم" : "مطعم جديد"}</h1>
     <div class="field"><label for="fName">اسم المطعم</label>
       <input class="input" id="fName" maxlength="60" autocomplete="off" placeholder="مشويات الديرة" value="${esc(e.name)}"></div>
     <div class="field"><span class="lbl">نوع الأكل</span>${seg("fCuisine", CUISINES, k => e.cuisine === k, true)}</div>
     <div class="field"><span class="lbl">السعر</span>${seg("fPrice", PRICES, k => e.price === k, true)}</div>
     <div class="field"><span class="lbl">المسافة</span>${seg("fDist", DISTANCES, k => e.distance === k, false)}</div>
-    <div class="field"><span class="lbl">وش يقدم؟</span>${seg("fSvc", SERVICES, k => e.services.includes(k), true)}</div>
+    <div class="field"><span class="lbl">شنو يقدم؟</span>${seg("fSvc", SERVICES, k => e.services.includes(k), true)}</div>
     ${e.services.includes("dine") ? `<div class="field"><span class="lbl">أكبر عدد تكفيه الجلسة</span>
       <div class="mini-counter">
         <button type="button" data-act="fInc" aria-label="زيادة">+</button>
@@ -551,175 +1314,176 @@ function viewForm(){
       <input class="input" id="fMap" dir="ltr" inputmode="url" placeholder="https://maps.app.goo.gl/..." value="${esc(e.mapUrl)}"></div>
     <div class="err" role="alert">${esc(S.err)}</div>
     <button class="btn btn-primary" data-act="saveForm"><i class="ti ti-device-floppy" aria-hidden="true"></i>حفظ</button>`;
-}
+      }
 
-function render(){
-  const v = { home: viewHome, quiz: viewQuiz, result: viewResult, manage: viewManage, form: viewForm }[S.view];
-  // keep typed text in the form across re-renders
-  if (S.view === "form") readFormText();
-  $app.innerHTML = v();
-}
-function readFormText(){
-  const n = document.getElementById("fName"), m = document.getElementById("fMap");
-  if (n && S.editing) S.editing.name = n.value;
-  if (m && S.editing) S.editing.mapUrl = m.value;
-  const u = document.getElementById("fImgUrl");
-  if (u && S.editing){
-    const v = u.value.trim();
-    if (v) S.editing.image = v;
-    else if (!S.editing.image.startsWith("data:")) S.editing.image = "";
-  }
-}
+      function render() {
+        const v = { home: viewHome, quiz: viewQuiz, result: viewResult, manage: viewManage, form: viewForm }[S.view];
+        // keep typed text in the form across re-renders
+        if (S.view === "form") readFormText();
+        $app.innerHTML = v();
+      }
+      function readFormText() {
+        const n = document.getElementById("fName"), m = document.getElementById("fMap");
+        if (n && S.editing) S.editing.name = n.value;
+        if (m && S.editing) S.editing.mapUrl = m.value;
+        const u = document.getElementById("fImgUrl");
+        if (u && S.editing) {
+          const v = u.value.trim();
+          if (v) S.editing.image = v;
+          else if (!S.editing.image.startsWith("data:")) S.editing.image = "";
+        }
+      }
 
-/* ---------- Actions ---------- */
-function nextStep(){
-  const st = steps();
-  if (S.step < st.length - 1){ S.step++; S.err = ""; render(); }
-  else { computeResults(); go("result"); }
-}
-function startRandom(){
-  if (S.spinning || !S.ranked.length) return;
-  const pool = S.ranked;
-  const final = pool[Math.floor(Math.random() * pool.length)];
-  S.spinning = true; S.pinned = pool[0]; render();
-  let ticks = 0;
-  const total = pool.length > 1 ? 14 : 1;
-  const tick = () => {
-    ticks++;
-    const nameEl = document.getElementById("mainName");
-    const cur = ticks >= total ? final : pool[Math.floor(Math.random() * pool.length)];
-    if (nameEl) nameEl.textContent = cur.r.name;
-    if (ticks >= total){ S.spinning = false; S.pinned = final; render(); return; }
-    setTimeout(tick, 60 + ticks * 12);
-  };
-  setTimeout(tick, 60);
-}
+      /* ---------- Actions ---------- */
+      function nextStep() {
+        const st = steps();
+        if (S.step < st.length - 1) { S.step++; S.err = ""; render(); }
+        else { computeResults(); go("result"); }
+      }
+      function startRandom() {
+        if (S.spinning || !S.ranked.length) return;
+        const pool = S.ranked;
+        const final = pool[Math.floor(Math.random() * pool.length)];
+        S.spinning = true; S.pinned = pool[0]; render();
+        let ticks = 0;
+        const total = pool.length > 1 ? 14 : 1;
+        const tick = () => {
+          ticks++;
+          const nameEl = document.getElementById("mainName");
+          const cur = ticks >= total ? final : pool[Math.floor(Math.random() * pool.length)];
+          if (nameEl) nameEl.textContent = cur.r.name;
+          if (ticks >= total) { S.spinning = false; S.pinned = final; render(); return; }
+          setTimeout(tick, 60 + ticks * 12);
+        };
+        setTimeout(tick, 60);
+      }
 
-let nameAudio = null;
-const actions = {
-  start(){ S.A = freshAnswers(); S.step = 0; go("quiz"); },
-  home(){ S.pendingDelete = null; go("home"); },
-  manage(){ S.pendingDelete = null; S.pendingReset = false; go("manage"); },
-  pick(val){
-    const key = steps()[S.step];
-    if (key === "service") S.A.service = val;
-    if (key === "price") S.A.price = Number(val) || 0;
-    if (key === "distance") S.A.distance = val || null;
-    if (key === "mood") S.A.mood = val || null;
-    render();
-    setTimeout(nextStep, 180);
-  },
-  inc(){ S.A.group = Math.min(50, S.A.group + 1); render(); },
-  dec(){ S.A.group = Math.max(1, S.A.group - 1); render(); },
-  toggleCuisine(val){
-    const c = S.A.cuisines, i = c.indexOf(val);
-    if (i >= 0) c.splice(i, 1); else c.push(val);
-    S.err = ""; render();
-  },
-  anyCuisine(){ S.A.cuisines = []; nextStep(); },
-  next(){ nextStep(); },
-  back(){ if (S.step > 0){ S.step--; S.err = ""; render(); } },
-  another(){
-    if (S.spinning) return;
-    if (S.ranked.length < 2){ toast("هذا الوحيد اللي يناسبكم"); return; }
-    const cur = S.pinned ? S.ranked.indexOf(S.pinned) : S.idx;
-    S.pinned = null; S.idx = (cur + 1) % S.ranked.length; render();
-  },
-  random(){ startRandom(); },
-  choose(id){ const x = S.ranked.find(y => y.r.id === id); if (x){ S.pinned = x; render(); window.scrollTo(0,0); } },
-  playName(){
-    if (!nameAudio){
-      nameAudio = new Audio("audio/maker-name.m4a");
-      const stop = () => { S.playing = false; if (S.view === "home") render(); };
-      nameAudio.addEventListener("ended", stop);
-      nameAudio.addEventListener("pause", stop);
-    }
-    if (S.playing){ nameAudio.pause(); return; }
-    nameAudio.currentTime = 0;
-    S.playing = true; render();
-    nameAudio.play().catch(() => { S.playing = false; render(); toast("ما قدرنا نشغّل الصوت"); });
-  },
-  confirm(){
-    if (S.spinning) return;
-    const main = S.pinned || S.ranked[S.idx % S.ranked.length];
-    if (!main) return;
-    lsSet(LS_LAST, main.r.id);
-    toast(`بالعافية! رايحين ${main.r.name}`);
-  },
-  add(){
-    S.editing = { id: uid(), name:"", cuisine:"burger", price:2, distance:"near", services:["dine","takeaway"], maxGroup:6, vibes:[], mapUrl:"", image:"" };
-    go("form"); setTimeout(() => document.getElementById("fName")?.focus(), 50);
-  },
-  edit(id){
-    const r = store.items.find(x => x.id === id); if (!r) return;
-    S.editing = JSON.parse(JSON.stringify(r)); go("form");
-  },
-  askDel(id){ S.pendingDelete = id; render(); },
-  askReset(){ S.pendingReset = true; render(); },
-  reset(){ S.pendingReset = false; store.reset(); toast("رجعت القائمة الأساسية"); },
-  async del(id){
-    S.pendingDelete = null;
-    try { await store.remove(id); toast("انحذف"); render(); }
-    catch (e) { toast(e && e.code === "invalid_argument" ? "ما عندك صلاحية تعدّل القائمة" : "ما قدرنا نحذفه، جرب مرة ثانية"); render(); }
-  },
-  fCuisine(v){ S.editing.cuisine = v; render(); },
-  fPrice(v){ S.editing.price = Number(v); render(); },
-  fDist(v){ S.editing.distance = v; render(); },
-  fSvc(v){ const s = S.editing.services, i = s.indexOf(v); if (i >= 0) s.splice(i,1); else s.push(v); render(); },
-  fVibe(v){ const s = S.editing.vibes, i = s.indexOf(v); if (i >= 0) s.splice(i,1); else s.push(v); render(); },
-  fImgClear(){ readFormText(); S.editing.image = ""; const u = document.getElementById("fImgUrl"); if (u) u.value = ""; render(); },
-  fInc(){ S.editing.maxGroup = Math.min(100, S.editing.maxGroup + 1); render(); },
-  fDec(){ S.editing.maxGroup = Math.max(1, S.editing.maxGroup - 1); render(); },
-  async saveForm(){
-    readFormText();
-    const e = S.editing;
-    e.name = e.name.trim(); e.mapUrl = e.mapUrl.trim();
-    if (!e.name){ S.err = "اكتب اسم المطعم"; render(); document.getElementById("fName")?.focus(); return; }
-    if (!e.services.length){ S.err = "اختر شي واحد على الأقل: جلسة أو سفري أو توصيل"; render(); return; }
-    if (e.mapUrl && !/^https:\/\//i.test(e.mapUrl)){ S.err = "رابط الخريطة لازم يبدأ بـ https://"; render(); return; }
-    if (e.image && !validImage(e.image)){ S.err = "رابط الصورة لازم يبدأ بـ https://"; render(); return; }
-    const r = normalize(e.id, e);
-    try { await store.save(r); toast("انحفظ"); go("manage"); }
-    catch (err) {
-      S.err = err && err.code === "storage"
-        ? "ذاكرة الجوال للموقع امتلأت. احذف صور بعض المطاعم أو استخدم رابط صورة بدل ما ترفعها."
-        : "ما قدرنا نحفظ، جرب مرة ثانية";
+      let nameAudio = null;
+      const actions = {
+        start() { S.A = freshAnswers(); S.step = 0; go("quiz"); },
+        home() { S.pendingDelete = null; go("home"); },
+        manage() { S.pendingDelete = null; S.pendingReset = false; go("manage"); },
+        pick(val) {
+          const key = steps()[S.step];
+          if (key === "service") S.A.service = val;
+          if (key === "price") S.A.price = Number(val) || 0;
+          if (key === "distance") S.A.distance = val || null;
+          if (key === "mood") S.A.mood = val || null;
+          render();
+          setTimeout(nextStep, 180);
+        },
+        inc() { S.A.group = Math.min(50, S.A.group + 1); render(); },
+        dec() { S.A.group = Math.max(1, S.A.group - 1); render(); },
+        toggleCuisine(val) {
+          const c = S.A.cuisines, i = c.indexOf(val);
+          if (i >= 0) c.splice(i, 1); else c.push(val);
+          S.err = ""; render();
+        },
+        anyCuisine() { S.A.cuisines = []; nextStep(); },
+        next() { nextStep(); },
+        back() { if (S.step > 0) { S.step--; S.err = ""; render(); } },
+        another() {
+          if (S.spinning) return;
+          if (S.ranked.length < 2) { toast("هذا الوحيد اللي يناسبكم"); return; }
+          const cur = S.pinned ? S.ranked.indexOf(S.pinned) : S.idx;
+          S.pinned = null; S.idx = (cur + 1) % S.ranked.length; render();
+        },
+        random() { startRandom(); },
+        choose(id) { const x = S.ranked.find(y => y.r.id === id); if (x) { S.pinned = x; render(); window.scrollTo(0, 0); } },
+        playName() {
+          if (!nameAudio) {
+            nameAudio = new Audio("audio/maker-name.m4a");
+            const stop = () => { S.playing = false; if (S.view === "home") render(); };
+            nameAudio.addEventListener("ended", stop);
+            nameAudio.addEventListener("pause", stop);
+          }
+          if (S.playing) { nameAudio.pause(); return; }
+          nameAudio.currentTime = 0;
+          S.playing = true; render();
+          nameAudio.play().catch(() => { S.playing = false; render(); toast("ما قدرنا نشغّل الصوت"); });
+        },
+        confirm() {
+          if (S.spinning) return;
+          const main = S.pinned || S.ranked[S.idx % S.ranked.length];
+          if (!main) return;
+          lsSet(LS_LAST, main.r.id);
+          toast(`بالعافية! رايحين ${main.r.name}`);
+        },
+        add() {
+          S.editing = { id: uid(), name: "", cuisine: "burger", price: 2, distance: "near", services: ["dine", "takeaway"], maxGroup: 6, vibes: [], mapUrl: "", image: "" };
+          go("form"); setTimeout(() => document.getElementById("fName")?.focus(), 50);
+        },
+        edit(id) {
+          const r = store.items.find(x => x.id === id); if (!r) return;
+          S.editing = JSON.parse(JSON.stringify(r)); go("form");
+        },
+        askDel(id) { S.pendingDelete = id; render(); },
+        askReset() { S.pendingReset = true; render(); },
+        reset() { S.pendingReset = false; store.reset(); toast("رجعت القائمة الأساسية"); },
+        async del(id) {
+          S.pendingDelete = null;
+          try { await store.remove(id); toast("انحذف"); render(); }
+          catch (e) { toast(e && e.code === "invalid_argument" ? "ما عندك صلاحية تعدّل القائمة" : "ما قدرنا نحذفه، جرب مرة ثانية"); render(); }
+        },
+        fCuisine(v) { S.editing.cuisine = v; render(); },
+        fPrice(v) { S.editing.price = Number(v); render(); },
+        fDist(v) { S.editing.distance = v; render(); },
+        fSvc(v) { const s = S.editing.services, i = s.indexOf(v); if (i >= 0) s.splice(i, 1); else s.push(v); render(); },
+        fVibe(v) { const s = S.editing.vibes, i = s.indexOf(v); if (i >= 0) s.splice(i, 1); else s.push(v); render(); },
+        fImgClear() { readFormText(); S.editing.image = ""; const u = document.getElementById("fImgUrl"); if (u) u.value = ""; render(); },
+        fInc() { S.editing.maxGroup = Math.min(100, S.editing.maxGroup + 1); render(); },
+        fDec() { S.editing.maxGroup = Math.max(1, S.editing.maxGroup - 1); render(); },
+        async saveForm() {
+          readFormText();
+          const e = S.editing;
+          e.name = e.name.trim(); e.mapUrl = e.mapUrl.trim();
+          if (!e.name) { S.err = "اكتب اسم المطعم"; render(); document.getElementById("fName")?.focus(); return; }
+          if (!e.services.length) { S.err = "اختر شي واحد على الأقل: جلسة أو سفري أو توصيل"; render(); return; }
+          if (e.mapUrl && !/^https:\/\//i.test(e.mapUrl)) { S.err = "رابط الخريطة لازم يبدأ بـ https://"; render(); return; }
+          if (e.image && !validImage(e.image)) { S.err = "رابط الصورة لازم يبدأ بـ https://"; render(); return; }
+          const r = normalize(e.id, e);
+          try { await store.save(r); toast("انحفظ"); go("manage"); }
+          catch (err) {
+            S.err = err && err.code === "storage"
+              ? "ذاكرة الجوال للموقع امتلأت. احذف صور بعض المطاعم أو استخدم رابط صورة بدل ما ترفعها."
+              : "ما قدرنا نحفظ، جرب مرة ثانية";
+            render();
+          }
+        },
+      };
+
+      $app.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-act]");
+        if (!b || !$app.contains(b)) return;
+        const fn = actions[b.dataset.act];
+        if (fn) fn(b.dataset.val);
+      });
+      $app.addEventListener("change", async ev => {
+        if (ev.target.id !== "fImgFile" || !S.editing) return;
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) { S.err = "اختر ملف صورة"; render(); return; }
+        try {
+          readFormText();
+          S.editing.image = await shrinkImage(file);
+          S.err = "";
+          const u = document.getElementById("fImgUrl"); if (u) u.value = "";
+          render();
+        } catch { S.err = "ما قدرنا نقرأ الصورة، جرب صورة ثانية"; render(); }
+      });
+      $app.addEventListener("keydown", ev => {
+        if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('label[for="fImgFile"]')) { ev.preventDefault(); document.getElementById("fImgFile")?.click(); }
+      });
+      $app.addEventListener("input", ev => {
+        if (S.err && (ev.target.id === "fName" || ev.target.id === "fMap" || ev.target.id === "fImgUrl")) {
+          S.err = ""; const el = $app.querySelector(".err"); if (el) el.textContent = "";
+        }
+      });
+
       render();
-    }
-  },
-};
-
-$app.addEventListener("click", ev => {
-  const b = ev.target.closest("[data-act]");
-  if (!b || !$app.contains(b)) return;
-  const fn = actions[b.dataset.act];
-  if (fn) fn(b.dataset.val);
-});
-$app.addEventListener("change", async ev => {
-  if (ev.target.id !== "fImgFile" || !S.editing) return;
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("image/")){ S.err = "اختر ملف صورة"; render(); return; }
-  try {
-    readFormText();
-    S.editing.image = await shrinkImage(file);
-    S.err = "";
-    const u = document.getElementById("fImgUrl"); if (u) u.value = "";
-    render();
-  } catch { S.err = "ما قدرنا نقرأ الصورة، جرب صورة ثانية"; render(); }
-});
-$app.addEventListener("keydown", ev => {
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('label[for="fImgFile"]')){ ev.preventDefault(); document.getElementById("fImgFile")?.click(); }
-});
-$app.addEventListener("input", ev => {
-  if (S.err && (ev.target.id === "fName" || ev.target.id === "fMap" || ev.target.id === "fImgUrl")){
-    S.err = ""; const el = $app.querySelector(".err"); if (el) el.textContent = "";
-  }
-});
-
-render();
-store.init();
-})();
-</script>
+      store.init();
+    })();
+  </script>
 </body>
+
 </html>
