@@ -72,6 +72,16 @@ button{cursor:pointer}
 .hero p{margin:0 0 32px;color:var(--muted);font-size:18px}
 .hero .btn-primary{font-size:20px;padding:18px}
 .link-btn{background:none;border:none;color:var(--accent-ink);font-weight:700;margin-top:16px;padding:8px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.credit{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px 0 4px;font-size:14px;color:var(--muted)}
+.voice{display:inline-flex;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent-ink);border:none;border-radius:999px;padding:5px 5px 5px 16px;font-weight:700}
+.voice .pi{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.bars{display:inline-flex;align-items:center;gap:3px;height:18px}
+.bars i{display:block;width:3px;border-radius:2px;background:currentColor;transform-origin:center}
+.bars i:nth-child(1){height:7px}.bars i:nth-child(2){height:13px}.bars i:nth-child(3){height:18px}.bars i:nth-child(4){height:10px}
+.bars i:nth-child(5){height:15px}.bars i:nth-child(6){height:8px}.bars i:nth-child(7){height:12px}
+.voice.playing .bars i{animation:wave .5s ease-in-out infinite alternate}
+.voice.playing .bars i:nth-child(2n){animation-delay:.15s}.voice.playing .bars i:nth-child(3n){animation-delay:.3s}
+@keyframes wave{to{transform:scaleY(.3)}}
 .sync{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px}
 
 /* quiz */
@@ -386,7 +396,14 @@ function viewHome(){
            <p class="small muted" style="margin:12px 0 0">القائمة فاضية. أضيفوا مطاعمكم المفضلة وبعدها نختار منها.</p>`}
     <button class="link-btn" data-act="manage"><i class="ti ti-list" aria-hidden="true"></i>مطاعمنا (${n})</button>
     ${syncNote()}
-  </section>`;
+  </section>
+  <footer class="credit">
+    <span>صُنع بواسطة</span>
+    <button class="voice${S.playing ? " playing" : ""}" data-act="playName" aria-label="${S.playing ? "وقّف الصوت" : "اسمع اسم صاحب الموقع"}">
+      <span class="pi"><i class="ti ti-player-${S.playing ? "pause" : "play"}" aria-hidden="true"></i></span>
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+  </footer>`;
 }
 
 function optBtn(act, val, title, icon, pressed, desc){
@@ -578,6 +595,7 @@ function startRandom(){
   setTimeout(tick, 60);
 }
 
+let nameAudio = null;
 const actions = {
   start(){ S.A = freshAnswers(); S.step = 0; go("quiz"); },
   home(){ S.pendingDelete = null; go("home"); },
@@ -609,6 +627,18 @@ const actions = {
   },
   random(){ startRandom(); },
   choose(id){ const x = S.ranked.find(y => y.r.id === id); if (x){ S.pinned = x; render(); window.scrollTo(0,0); } },
+  playName(){
+    if (!nameAudio){
+      nameAudio = new Audio("audio/maker-name.m4a");
+      const stop = () => { S.playing = false; if (S.view === "home") render(); };
+      nameAudio.addEventListener("ended", stop);
+      nameAudio.addEventListener("pause", stop);
+    }
+    if (S.playing){ nameAudio.pause(); return; }
+    nameAudio.currentTime = 0;
+    S.playing = true; render();
+    nameAudio.play().catch(() => { S.playing = false; render(); toast("ما قدرنا نشغّل الصوت"); });
+  },
   confirm(){
     if (S.spinning) return;
     const main = S.pinned || S.ranked[S.idx % S.ranked.length];
