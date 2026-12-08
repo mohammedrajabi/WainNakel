@@ -3,17 +3,18 @@
 //
 // معنى الحقول:
 //   name      اسم المطعم
-//   cuisine   نوع الأكل: burger برغر وسندويتشات | grill مشويات | local عيش | shawarma شاورما وملغوم
+//   cuisine   نوع الأكل، واحد مثل "grill" أو أكثر مثل ["shawarma", "grill"]: burger برغر وسندويتشات | grill مشويات | local عيش | shawarma شاورما وملغوم
 //             italian إيطالي | seafood بحري | jbood كبدة | broasted بروستد
 //   price     السعر: 1 رخيص | 2 متوسط | 3 غالي
 //   distance  المسافة: near قريب | mid متوسط | far بعيد
 //   services  وش يقدم: "dine" جلسة، "takeaway" سفري، "delivery" توصيل
-//   maxGroup  أكبر عدد تكفيه الجلسة
 //   vibes     الطابع: "light" خفيف، "heavy" دسم، "new" جديد
 //   mapUrl    رابط الخريطة (اختياري، لازم يبدأ بـ https://)
 //   image     صورة المطعم (اختياري): إما رابط يبدأ بـ https://
 //             أو صورة ترفعها في مجلد images على GitHub وتكتب مسارها، مثل "images/qalali.jpg"
 
 window.RESTAURANTS = [
-  { name: "بوابة قلالي", cuisine: "grill", price: 2, distance: "near", services: ["dine"], maxGroup: 15, vibes: ["heavy", "light"], image: "images/qalali.webp" },
+  { name: "بوابة قلالي", cuisine: ["grill", "local"], price: 2, distance: "near", services: ["dine"], vibes: ["heavy", "light"], image: "images/qalali.webp" },
+  { name: "الشاطئ الأزرق", cuisine: ["shawarma", "grill"], price: 1, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/blue-beach.webp" },
+  { name: "البيت الأبيض", cuisine: ["shawarma", "grill"], price: 1, distance: "near", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/white-house.webp" },
 ];

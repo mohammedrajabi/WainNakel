@@ -483,43 +483,6 @@
       width: auto
     }
 
-    .counter {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      margin: 24px 0 8px
-    }
-
-    .counter button {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      background: var(--card);
-      color: var(--accent);
-      font-size: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center
-    }
-
-    .counter button:active {
-      background: var(--accent-soft)
-    }
-
-    .counter output {
-      font-size: 64px;
-      font-weight: 800;
-      min-width: 110px;
-      text-align: center;
-      line-height: 1
-    }
-
-    .counter-label {
-      text-align: center;
-      color: var(--muted)
-    }
 
     .err {
       color: var(--danger);
@@ -865,31 +828,6 @@
       font-weight: 700
     }
 
-    .mini-counter {
-      display: flex;
-      align-items: center;
-      gap: 14px
-    }
-
-    .mini-counter button {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      background: var(--card);
-      color: var(--accent);
-      font-size: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center
-    }
-
-    .mini-counter output {
-      font-size: 24px;
-      font-weight: 800;
-      min-width: 40px;
-      text-align: center
-    }
 
     .toast {
       position: fixed;
@@ -979,7 +917,6 @@
       /* ---------- Helpers ---------- */
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const $app = document.getElementById("app");
-      const people = n => n === 1 ? "شخص واحد" : n === 2 ? "شخصين" : (n >= 3 && n <= 10) ? `${n} أشخاص` : `${n} شخص`;
       function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
       function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
       // Image: an https link, a file in the repo's images/ folder, or a photo picked on this device.
@@ -1004,8 +941,15 @@
         } finally { URL.revokeObjectURL(url); }
       }
       const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onerror="this.remove()">`;
+      // A restaurant can have one food type or several: cuisine: "grill" or cuisine: ["shawarma", "grill"]
+      function cuisineList(raw) {
+        const src = Array.isArray(raw.cuisines) ? raw.cuisines : Array.isArray(raw.cuisine) ? raw.cuisine : [raw.cuisine];
+        const list = [...new Set(src.filter(c => by(CUISINES, c)))];
+        return list.length ? list : ["local"];
+      }
+      const cuisineNames = list => list.map(c => by(CUISINES, c).t).join("، ");
       function thumb(r) {
-        return `<span class="thumb" aria-hidden="true"><i class="ti ti-${by(CUISINES, r.cuisine).i}"></i>${r.image ? imgTag(r.image) : ""}</span>`;
+        return `<span class="thumb" aria-hidden="true"><i class="ti ti-${by(CUISINES, r.cuisines[0]).i}"></i>${r.image ? imgTag(r.image) : ""}</span>`;
       }
       let toastTimer;
       function toast(msg) {
@@ -1025,11 +969,10 @@
         const mapUrl = typeof raw.mapUrl === "string" && /^https:\/\//i.test(raw.mapUrl) ? raw.mapUrl.slice(0, 500) : "";
         return {
           id, name,
-          cuisine: by(CUISINES, raw.cuisine) ? raw.cuisine : "local",
+          cuisines: cuisineList(raw),
           price,
           distance: by(DISTANCES, raw.distance) ? raw.distance : "mid",
           services: services.length ? services : ["dine"],
-          maxGroup: Math.max(1, Math.min(100, Math.round(Number(raw.maxGroup) || 6))),
           vibes, mapUrl,
           image: validImage(raw.image),
         };
@@ -1077,10 +1020,9 @@
         ranked: [], idx: 0, pinned: null, spinning: false,
         editing: null, pendingDelete: null, err: "",
       };
-      function freshAnswers() { return { service: null, group: 4, cuisines: [], price: 0, distance: null, mood: null }; }
+      function freshAnswers() { return { service: null, cuisines: [], price: 0, distance: null, mood: null }; }
       function steps() {
         const s = ["service"];
-        if (S.A.service === "dine") s.push("group");
         return s.concat(["cuisine", "price", "distance", "mood"]);
       }
       function go(view) { S.view = view; S.err = ""; render(); window.scrollTo(0, 0); }
@@ -1090,13 +1032,11 @@
         const A = S.A, reasons = [], misses = [];
         let ok = true, score = 0;
         if (!r.services.includes(A.service)) { ok = false; misses.push("ما فيه " + by(SERVICES, A.service).t); }
-        if (A.service === "dine") {
-          if (r.maxGroup < A.group) { ok = false; misses.push(`الجلسة تكفي ${people(r.maxGroup)} بس`); }
-          else reasons.push("يكفي " + people(A.group));
-        } else if (r.services.includes(A.service)) reasons.push("فيه " + by(SERVICES, A.service).t);
+        else reasons.push("فيه " + by(SERVICES, A.service).t);
 
         if (A.cuisines.length) {
-          if (A.cuisines.includes(r.cuisine)) { score += 3; reasons.push(by(CUISINES, r.cuisine).t); }
+          const hit = r.cuisines.filter(c => A.cuisines.includes(c));
+          if (hit.length) { score += 3; reasons.push(cuisineNames(hit)); }
         } else score += 1;
 
         if (A.price) {
@@ -1123,14 +1063,13 @@
       function computeResults() {
         const all = store.items.map(evaluate).sort((a, b) => b.score - a.score);
         S.ranked = all.filter(x => x.ok);
-        const gap = x => S.A.service === "dine" ? Math.max(0, S.A.group - x.r.maxGroup) : 0;
         S.near = all.filter(x => !x.ok)
-          .sort((a, b) => a.misses.length - b.misses.length || gap(a) - gap(b) || b.score - a.score)
+          .sort((a, b) => a.misses.length - b.misses.length || b.score - a.score)
           .slice(0, 2);
         S.idx = 0; S.pinned = null;
       }
       function metaLine(r) {
-        return `${by(CUISINES, r.cuisine).t} · ${by(PRICES, r.price).t} · ${by(DISTANCES, r.distance).t}`;
+        return `${cuisineNames(r.cuisines)} · ${by(PRICES, r.price).t} · ${by(DISTANCES, r.distance).t}`;
       }
 
       /* ---------- Views ---------- */
@@ -1184,16 +1123,6 @@
           case "service":
             body = `<h2 class="q-title">شنو ناوين عليه؟</h2><p class="q-sub">نقعد بالمطعم ولا ناخذه معانه؟</p>
         <div class="opts">${SERVICES.map(s => optBtn("pick", s.k, s.t, s.i, A.service === s.k, s.d)).join("")}</div>`;
-            break;
-          case "group":
-            needNext = true;
-            body = `<h2 class="q-title">كم عددكم؟</h2><p class="q-sub">عشان نشوف أي مطعم جلساته تكفيكم</p>
-        <div class="counter">
-          <button data-act="inc" aria-label="زيادة">+</button>
-          <output aria-live="polite">${A.group}</output>
-          <button data-act="dec" aria-label="نقص">−</button>
-        </div>
-        <div class="counter-label">${people(A.group)}</div>`;
             break;
           case "cuisine":
             needNext = true;
@@ -1267,7 +1196,7 @@
       function viewManage() {
         const rows = store.items.map(r => `<div class="row">
       ${thumb(r)}
-      <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}${r.services.includes("dine") ? " · يكفي " + esc(people(r.maxGroup)) : ""}</span></div>
+      <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}</span></div>
       <button class="icon-btn" data-act="edit" data-val="${esc(r.id)}" aria-label="تعديل ${esc(r.name)}"><i class="ti ti-edit" aria-hidden="true"></i></button>
       ${S.pendingDelete === r.id
             ? `<button class="icon-btn del-confirm" data-act="del" data-val="${esc(r.id)}">متأكد؟</button>`
@@ -1291,16 +1220,10 @@
     <h1 class="page" style="margin-bottom:18px">${e.id && store.items.some(x => x.id === e.id) ? "تعديل مطعم" : "مطعم جديد"}</h1>
     <div class="field"><label for="fName">اسم المطعم</label>
       <input class="input" id="fName" maxlength="60" autocomplete="off" placeholder="مشويات الديرة" value="${esc(e.name)}"></div>
-    <div class="field"><span class="lbl">نوع الأكل</span>${seg("fCuisine", CUISINES, k => e.cuisine === k, true)}</div>
+    <div class="field"><span class="lbl">نوع الأكل <span class="muted small">(تقدر تختار أكثر من واحد)</span></span>${seg("fCuisine", CUISINES, k => e.cuisines.includes(k), true)}</div>
     <div class="field"><span class="lbl">السعر</span>${seg("fPrice", PRICES, k => e.price === k, true)}</div>
     <div class="field"><span class="lbl">المسافة</span>${seg("fDist", DISTANCES, k => e.distance === k, false)}</div>
     <div class="field"><span class="lbl">شنو يقدم؟</span>${seg("fSvc", SERVICES, k => e.services.includes(k), true)}</div>
-    ${e.services.includes("dine") ? `<div class="field"><span class="lbl">أكبر عدد تكفيه الجلسة</span>
-      <div class="mini-counter">
-        <button type="button" data-act="fInc" aria-label="زيادة">+</button>
-        <output>${e.maxGroup}</output>
-        <button type="button" data-act="fDec" aria-label="نقص">−</button>
-      </div></div>` : ""}
     <div class="field"><span class="lbl">الطابع</span>${seg("fVibe", VIBES, k => e.vibes.includes(k), true)}</div>
     <div class="field"><span class="lbl">صورة المطعم <span class="muted small">(اختياري)</span></span>
       ${e.image ? `<div class="img-preview">${imgTag(e.image)}<button type="button" data-act="fImgClear"><i class="ti ti-trash" aria-hidden="true"></i>احذف الصورة</button></div>` : ""}
@@ -1372,8 +1295,6 @@
           render();
           setTimeout(nextStep, 180);
         },
-        inc() { S.A.group = Math.min(50, S.A.group + 1); render(); },
-        dec() { S.A.group = Math.max(1, S.A.group - 1); render(); },
         toggleCuisine(val) {
           const c = S.A.cuisines, i = c.indexOf(val);
           if (i >= 0) c.splice(i, 1); else c.push(val);
@@ -1410,7 +1331,7 @@
           toast(`بالعافية! رايحين ${main.r.name}`);
         },
         add() {
-          S.editing = { id: uid(), name: "", cuisine: "burger", price: 2, distance: "near", services: ["dine", "takeaway"], maxGroup: 6, vibes: [], mapUrl: "", image: "" };
+          S.editing = { id: uid(), name: "", cuisines: ["burger"], price: 2, distance: "near", services: ["dine", "takeaway"], vibes: [], mapUrl: "", image: "" };
           go("form"); setTimeout(() => document.getElementById("fName")?.focus(), 50);
         },
         edit(id) {
@@ -1425,19 +1346,18 @@
           try { await store.remove(id); toast("انحذف"); render(); }
           catch (e) { toast(e && e.code === "invalid_argument" ? "ما عندك صلاحية تعدّل القائمة" : "ما قدرنا نحذفه، جرب مرة ثانية"); render(); }
         },
-        fCuisine(v) { S.editing.cuisine = v; render(); },
+        fCuisine(v) { const s = S.editing.cuisines, i = s.indexOf(v); if (i >= 0) s.splice(i, 1); else s.push(v); render(); },
         fPrice(v) { S.editing.price = Number(v); render(); },
         fDist(v) { S.editing.distance = v; render(); },
         fSvc(v) { const s = S.editing.services, i = s.indexOf(v); if (i >= 0) s.splice(i, 1); else s.push(v); render(); },
         fVibe(v) { const s = S.editing.vibes, i = s.indexOf(v); if (i >= 0) s.splice(i, 1); else s.push(v); render(); },
         fImgClear() { readFormText(); S.editing.image = ""; const u = document.getElementById("fImgUrl"); if (u) u.value = ""; render(); },
-        fInc() { S.editing.maxGroup = Math.min(100, S.editing.maxGroup + 1); render(); },
-        fDec() { S.editing.maxGroup = Math.max(1, S.editing.maxGroup - 1); render(); },
         async saveForm() {
           readFormText();
           const e = S.editing;
           e.name = e.name.trim(); e.mapUrl = e.mapUrl.trim();
           if (!e.name) { S.err = "اكتب اسم المطعم"; render(); document.getElementById("fName")?.focus(); return; }
+          if (!e.cuisines.length) { S.err = "اختر نوع أكل واحد على الأقل"; render(); return; }
           if (!e.services.length) { S.err = "اختر شي واحد على الأقل: جلسة أو سفري أو توصيل"; render(); return; }
           if (e.mapUrl && !/^https:\/\//i.test(e.mapUrl)) { S.err = "رابط الخريطة لازم يبدأ بـ https://"; render(); return; }
           if (e.image && !validImage(e.image)) { S.err = "رابط الصورة لازم يبدأ بـ https://"; render(); return; }
