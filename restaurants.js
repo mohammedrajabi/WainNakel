@@ -15,5 +15,5 @@
 //             أو صورة ترفعها في مجلد images على GitHub وتكتب مسارها، مثل "images/qalali.jpg"
 
 window.RESTAURANTS = [
-  { name: "بوابة قلالي", cuisine: "grill", price: 2, distance: "near", services: ["dine"], maxGroup: 15, vibes: ["heavy", "light"] },
+  { name: "بوابة قلالي", cuisine: "grill", price: 2, distance: "near", services: ["dine"], maxGroup: 15, vibes: ["heavy", "light"], image: "images/qalali.webp" },
 ];
