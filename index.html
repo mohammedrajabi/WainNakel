@@ -763,6 +763,44 @@
       flex: none
     }
 
+    /* Veto screen: tap a restaurant to cross it out for tonight */
+    button.row {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      cursor: pointer
+    }
+
+    .row .mark {
+      font-size: 22px;
+      color: var(--line);
+      flex: none
+    }
+
+    .row[aria-pressed="true"] {
+      border-color: var(--danger);
+      background: var(--danger-soft)
+    }
+
+    .row[aria-pressed="true"] .thumb,
+    .row[aria-pressed="true"] .info {
+      opacity: .45
+    }
+
+    .row[aria-pressed="true"] b {
+      text-decoration: line-through
+    }
+
+    .row[aria-pressed="true"] .mark {
+      color: var(--danger)
+    }
+
+    .veto-count {
+      color: var(--danger);
+      font-weight: 700
+    }
+
     .row .del-confirm {
       border-color: var(--danger);
       color: var(--danger);
@@ -1026,6 +1064,7 @@
         A: freshAnswers(),
         ranked: [], idx: 0, pinned: null, spinning: false,
         editing: null, pendingDelete: null, err: "",
+        veto: new Set(),   // restaurants crossed out for this visit only (cleared on refresh)
       };
       function freshAnswers() { return { service: null, cuisines: [], price: 0, distance: null, mood: null }; }
       function steps() {
@@ -1038,8 +1077,10 @@
       function evaluate(r) {
         const A = S.A, reasons = [], misses = [];
         let ok = true, score = 0;
-        if (!r.services.includes(A.service)) { ok = false; misses.push("ما فيه " + by(SERVICES, A.service).t); }
-        else reasons.push("فيه " + by(SERVICES, A.service).t);
+        if (A.service) {   // null = "ما تفرق": any restaurant works
+          if (!r.services.includes(A.service)) { ok = false; misses.push("ما فيه " + by(SERVICES, A.service).t); }
+          else reasons.push("فيه " + by(SERVICES, A.service).t);
+        }
 
         if (A.cuisines.length) {
           const hit = r.cuisines.filter(c => A.cuisines.includes(c));
@@ -1068,7 +1109,7 @@
         return { r, ok, score, reasons, misses };
       }
       function computeResults() {
-        const all = store.items.map(evaluate).sort((a, b) => b.score - a.score);
+        const all = store.items.filter(r => !S.veto.has(r.id)).map(evaluate).sort((a, b) => b.score - a.score);
         S.ranked = all.filter(x => x.ok);
         S.near = all.filter(x => !x.ok)
           .sort((a, b) => a.misses.length - b.misses.length || b.score - a.score)
@@ -1084,10 +1125,9 @@
         return `<div class="topbar"><div class="brand"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>وين ناكل؟</div>${left || ""}</div>`;
       }
       function syncNote() {
-        if (store.mode !== "local") return "";
-        return store.edited
-          ? `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>تعديلاتك محفوظة على هذا الجهاز</div>`
-          : `<div class="sync"><i class="ti ti-list-check" aria-hidden="true"></i>القائمة الأساسية</div>`;
+        // Shown only when this device's list differs from the base list
+        if (store.mode !== "local" || !store.edited) return "";
+        return `<div class="sync"><i class="ti ti-device-mobile" aria-hidden="true"></i>تعديلاتك محفوظة على هذا الجهاز</div>`;
       }
 
       function viewHome() {
@@ -1103,7 +1143,9 @@
     ${n ? `<button class="btn btn-primary" data-act="start"><i class="ti ti-player-play" aria-hidden="true"></i>يلا نختار</button>`
             : `<button class="btn btn-primary" data-act="add"><i class="ti ti-plus" aria-hidden="true"></i>أضف أول مطعم</button>
            <p class="small muted" style="margin:12px 0 0">القائمة فاضية. أضيفوا مطاعمكم المفضلة وبعدها نختار منها.</p>`}
-    <button class="link-btn" data-act="manage"><i class="ti ti-list" aria-hidden="true"></i>مطاعمنا (${n})</button>
+    ${n ? `<button class="link-btn" data-act="veto"><i class="ti ti-ban" aria-hidden="true"></i>${vetoCount()
+              ? `<span>مطاعم مشطوبة: <span class="veto-count">${vetoCount()}</span></span>` : "في مطعم ما تبونه؟"}</button>` : ""}
+    <button class="link-btn" data-act="manage" style="margin-top:0"><i class="ti ti-list" aria-hidden="true"></i>مطاعمنا (${n})</button>
     ${syncNote()}
   </section>
   <footer class="credit">
@@ -1129,7 +1171,8 @@
         switch (key) {
           case "service":
             body = `<h2 class="q-title">شنو ناوين عليه؟</h2><p class="q-sub">نقعد بالمطعم ولا ناخذه معانه؟</p>
-        <div class="opts">${SERVICES.map(s => optBtn("pick", s.k, s.t, s.i, A.service === s.k, s.d)).join("")}</div>`;
+        <div class="opts">${SERVICES.map(s => optBtn("pick", s.k, s.t, s.i, A.service === s.k, s.d)).join("")}
+        ${optBtn("pick", "", "ما تفرق", "arrows-shuffle", false, "أي مطعم يمشي")}</div>`;
             break;
           case "cuisine":
             needNext = true;
@@ -1170,7 +1213,7 @@
         const bar = topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-home" aria-hidden="true"></i></button>`);
         if (!S.ranked.length) {
           return `${bar}<div class="empty"><i class="ti ti-mood-sad" aria-hidden="true"></i>
-      <h2>ما فيه مطعم يناسبكم بالضبط</h2><p class="muted">خففوا الشروط شوي، أو جربوا واحد من هذول:</p></div>
+      <h2>ما فيه مطعم يناسبكم بالضبط</h2><p class="muted">خففوا الشروط شوي${vetoCount() ? "، أو رجّعوا بعض المطاعم المشطوبة" : ""}${S.near.length ? "، أو جربوا واحد من هذول:" : "."}</p></div>
       ${S.near.map(x => `<div class="result-card"><h2 style="font-size:22px">${esc(x.r.name)}</h2>
         <div class="meta">${esc(metaLine(x.r))}</div>
         <div class="chips">${x.misses.map(m => `<span class="chip miss"><i class="ti ti-x" aria-hidden="true"></i>${esc(m)}</span>`).join("")}</div></div>`).join("")}
@@ -1219,6 +1262,26 @@
             : `<button class="btn btn-ghost" data-act="askReset"><i class="ti ti-restore" aria-hidden="true"></i>رجّع القائمة الأساسية</button>`) : ""}`;
       }
 
+      function vetoCount() { return store.items.filter(r => S.veto.has(r.id)).length; }
+
+      function viewVeto() {
+        const n = vetoCount(), left = store.items.length - n;
+        const rows = store.items.map(r => {
+          const on = S.veto.has(r.id);
+          return `<button class="row" data-act="toggleVeto" data-val="${esc(r.id)}" aria-pressed="${on}">
+      ${thumb(r)}
+      <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}</span></div>
+      <i class="ti ti-${on ? "circle-x-filled" : "circle"} mark" aria-hidden="true"></i></button>`;
+        }).join("");
+        return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
+    <h1 class="page">في مطعم ما تبونه؟</h1>
+    <p class="muted" style="margin:6px 0 0">اضغطوا على المطعم عشان تشطبونه، واضغطوا مرة ثانية عشان ترجعونه. المشطوب ما يطلع لكم الليلة.</p>
+    <div class="list">${rows}</div>
+    ${n ? `<button class="btn btn-ghost" data-act="clearVeto"><i class="ti ti-restore" aria-hidden="true"></i>رجّع الكل (${n} مشطوب)</button>` : ""}
+    ${left ? `<button class="btn btn-primary" data-act="start" style="margin-top:8px"><i class="ti ti-player-play" aria-hidden="true"></i>يلا نختار${n ? ` من ${left}` : ""}</button>`
+            : `<p class="err" role="alert">شطبتوا كل المطاعم! رجّعوا واحد على الأقل.</p>`}`;
+      }
+
       function viewForm() {
         const e = S.editing;
         const seg = (act, arr, isOn, withIcon) => `<div class="seg">${arr.map(x =>
@@ -1247,7 +1310,7 @@
       }
 
       function render() {
-        const v = { home: viewHome, quiz: viewQuiz, result: viewResult, manage: viewManage, form: viewForm }[S.view];
+        const v = { home: viewHome, quiz: viewQuiz, result: viewResult, manage: viewManage, form: viewForm, veto: viewVeto }[S.view];
         // keep typed text in the form across re-renders
         if (S.view === "form") readFormText();
         $app.innerHTML = v();
@@ -1290,12 +1353,21 @@
 
       let nameAudio = null;
       const actions = {
-        start() { S.A = freshAnswers(); S.step = 0; go("quiz"); },
+        start() {
+          if (store.items.length && !store.items.some(r => !S.veto.has(r.id))) { toast("كل المطاعم مشطوبة"); go("veto"); return; }
+          S.A = freshAnswers(); S.step = 0; go("quiz");
+        },
+        veto() { go("veto"); },
+        toggleVeto(id) {
+          if (S.veto.has(id)) S.veto.delete(id); else S.veto.add(id);
+          const y = window.scrollY; render(); window.scrollTo(0, y);
+        },
+        clearVeto() { S.veto.clear(); render(); },
         home() { S.pendingDelete = null; go("home"); },
         manage() { S.pendingDelete = null; S.pendingReset = false; go("manage"); },
         pick(val) {
           const key = steps()[S.step];
-          if (key === "service") S.A.service = val;
+          if (key === "service") S.A.service = val || null;
           if (key === "price") S.A.price = Number(val) || 0;
           if (key === "distance") S.A.distance = val || null;
           if (key === "mood") S.A.mood = val || null;
