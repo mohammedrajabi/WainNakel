@@ -560,6 +560,12 @@
       display: block
     }
 
+    /* Square images (usually logos) are shown whole instead of cropped */
+    .cover img.fit {
+      object-fit: contain;
+      padding: 12px
+    }
+
     .thumb {
       position: relative;
       width: 48px;
@@ -941,7 +947,7 @@
           return c.toDataURL("image/jpeg", 0.78);
         } finally { URL.revokeObjectURL(url); }
       }
-      const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onerror="this.remove()">`;
+      const imgTag = (src, cls) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ""} onload="var r=this.naturalWidth/this.naturalHeight;if(r>0.85&&r<1.2)this.classList.add('fit')" onerror="this.remove()">`;
       // A restaurant can have one food type or several: cuisine: "grill" or cuisine: ["shawarma", "grill"]
       function cuisineList(raw) {
         const src = Array.isArray(raw.cuisines) ? raw.cuisines : Array.isArray(raw.cuisine) ? raw.cuisine : [raw.cuisine];

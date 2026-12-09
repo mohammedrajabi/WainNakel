@@ -17,6 +17,12 @@ window.RESTAURANTS = [
   { name: "بوابة قلالي", cuisine: ["grill", "local"], price: 2, distance: "near", services: ["dine"], vibes: ["heavy", "light"], image: "images/qalali.webp" },
   { name: "الشاطئ الأزرق", cuisine: ["shawarma", "grill"], price: 1, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/blue-beach.webp" },
   { name: "البيت الأبيض", cuisine: ["shawarma", "grill"], price: 1, distance: "near", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/white-house.webp" },
-  { name: "ديار الحد", cuisine: ["grill", "shawarma", "pastries", "burger"], price: 2, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/diyar-hidd.png" },
+  { name: "ديار الحد", cuisine: ["grill", "shawarma", "pastries", "burger", "italian"], price: 2, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/diyar-hidd.png" },
   { name: "أم شجر", cuisine: ["burger", "grill", "shawarma"], price: 1, distance: "mid", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/um-alshagar.png" },
+  { name: "معجنات آدم", cuisine: ["shawarma", "pastries", "broasted", "italian"], price: 2, distance: "near", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/adam-pastries.png" },
+  { name: "تشيكيت", cuisine: ["burger", "broasted"], price: 2, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/chicket.png" },
+  { name: "تويسترلاند", cuisine: ["burger", "broasted"], price: 1, distance: "near", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/twisterland.png" },
+  { name: "اللبناني", cuisine: ["burger", "grill", "local", "shawarma", "italian", "seafood", "broasted", "pastries"], price: 3, distance: "mid", services: ["dine", "takeaway", "delivery"], vibes: ["new"], image: "images/lebanese.png" },
+  { name: "الرومانسية", cuisine: ["local"], price: 2, distance: "near", services: ["dine", "takeaway", "delivery"], vibes: ["heavy"], image: "images/alromansiah.png" },
+  { name: "زاوية قوس المطر", cuisine: ["shawarma", "burger"], price: 2, distance: "near", services: ["takeaway", "delivery"], vibes: ["heavy"], image: "images/qaws-almatar.png" },
 ];
