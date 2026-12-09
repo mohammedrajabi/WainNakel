@@ -763,6 +763,46 @@
       flex: none
     }
 
+    .search {
+      position: relative;
+      margin-top: 14px
+    }
+
+    .search > .ti-search {
+      position: absolute;
+      inset-inline-start: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 18px;
+      pointer-events: none
+    }
+
+    .search .input {
+      padding-inline-start: 42px;
+      padding-inline-end: 46px
+    }
+
+    .search .input::-webkit-search-cancel-button {
+      display: none
+    }
+
+    .search .icon-btn {
+      position: absolute;
+      inset-inline-end: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      font-size: 16px
+    }
+
+    .search .icon-btn[hidden],
+    .row[hidden],
+    .empty[hidden] {
+      display: none
+    }
+
     /* Veto screen: tap a restaurant to cross it out for tonight */
     button.row {
       width: 100%;
@@ -1020,8 +1060,94 @@
           services: services.length ? services : ["dine"],
           vibes, mapUrl,
           image: validImage(raw.image),
+          aka: (Array.isArray(raw.aka) ? raw.aka : raw.aka ? [raw.aka] : [])
+            .map(a => String(a).trim().slice(0, 60)).filter(Boolean).slice(0, 8),
         };
       }
+
+      /* ---------- Search: Arabic-aware, tolerant of typos ---------- */
+      // Spelling variants count as the same letter: أ/إ/آ = ا, ة = ه, ى = ي, ؤ = و, ئ = ي; diacritics and ـ are ignored.
+      function norm(s) {
+        return String(s || "").toLowerCase().normalize("NFKC")
+          .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, "")
+          .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+          .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      }
+      const dropAl = s => s.replace(/(^| )ال(?=\S\S)/g, "$1");   // "الشاطئ" also matches "شاطي"
+      function lev(a, b) {   // edit distance (typos)
+        if (a === b) return 0;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+          const cur = [i];
+          for (let j = 1; j <= b.length; j++)
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = cur;
+        }
+        return prev[b.length];
+      }
+      // How well normalized query q matches normalized text t: 0 = no match, higher = better.
+      function matchScore(q, t) {
+        const q2 = dropAl(q), t2 = dropAl(t);
+        if (!q2 || !t2) return 0;
+        if (t === q || t2 === q2) return 100;
+        if (t.startsWith(q) || t2.startsWith(q2)) return 90;
+        const words = t2.split(" ").concat(t.split(" "));
+        if (words.some(w => w.startsWith(q2) || w.startsWith(q))) return 80;
+        const tc = t2.replace(/ /g, ""), qc = q2.replace(/ /g, "");
+        if (qc.length >= 2 && tc.includes(qc)) return 70;                                // "تويستر لاند" finds "تويسترلاند"
+        if (qc.length < 4) return 0;                                    // too short to guess typos
+        const allowed = qc.length >= 7 ? 2 : 1;                        // typos allowed
+        let best = 9;
+        for (const w of words.concat(tc)) {
+          if (w.length < qc.length - 1) continue;                      // don't match long queries to short words
+          best = Math.min(best, lev(qc, w), lev(qc, w.slice(0, qc.length)));
+        }
+        return best <= allowed ? 60 - best * 10 : 0;
+      }
+      // Other words people type for each food type
+      const FOOD_WORDS = {
+        burger: ["برجر", "برقر", "burger", "سندويش", "ساندويتش"],
+        grill: ["مشاوي", "تكه", "كباب", "شوي", "grill"],
+        local: ["مجبوس", "كبسه", "رز", "عيش لحم", "عيش دجاج"],
+        shawarma: ["شوارما", "ملغوم", "shawarma"],
+        italian: ["بيتزا", "باستا", "مكرونه", "pizza", "pasta"],
+        seafood: ["سمك", "روبيان", "ربيان", "fish"],
+        jbood: ["جبود", "كبده"],
+        broasted: ["دجاج", "مقلي", "broasted", "chicken"],
+        pastries: ["فطائر", "فطير", "مناقيش", "معجنات"],
+      };
+      function searchScore(r, query) {
+        const q = norm(query);
+        if (!q) return 1;
+        const names = [r.name, ...(r.aka || [])].map(norm);
+        const byName = t => Math.max(0, ...names.map(n => matchScore(t, n)));
+        const byFood = t => r.cuisines.some(c => [by(CUISINES, c).t, ...(FOOD_WORDS[c] || [])]
+          .some(f => matchScore(t, norm(f)) >= 80)) ? 30 : 0;
+        const whole = byName(q);
+        if (whole) return whole;
+        const tokens = q.split(" ");   // several words: each must match the name or the food type
+        const scores = tokens.map(t => byName(t) || byFood(t));
+        if (scores.every(Boolean)) return Math.min(...scores) - 5;
+        return tokens.length === 1 ? byFood(q) : 0;
+      }
+      function applySearch() {
+        const list = document.getElementById("searchList"); if (!list) return;
+        const rows = [...list.children], byId = new Map(store.items.map(r => [r.id, r]));
+        const q = S.q.trim();
+        const ranked = rows.map((el, i) => ({ el, i, s: q ? searchScore(byId.get(el.dataset.id) || { name: "", cuisines: [] }, q) : 1 }))
+          .sort((a, b) => b.s - a.s || a.el.dataset.order - b.el.dataset.order);
+        let shown = 0;
+        for (const x of ranked) { x.el.hidden = !x.s; if (x.s) shown++; list.appendChild(x.el); }
+        const none = document.getElementById("noResults");
+        if (none) { none.hidden = !!shown; none.querySelector("b").textContent = q; }
+        const clr = document.querySelector('[data-act="clearSearch"]'); if (clr) clr.hidden = !q;
+      }
+      function searchBox() {
+        return `<div class="search"><i class="ti ti-search" aria-hidden="true"></i>
+      <input class="input" id="search" type="search" enterkeyhint="search" autocomplete="off" placeholder="دوّر على مطعم أو نوع أكل…" aria-label="بحث" value="${esc(S.q)}">
+      <button type="button" class="icon-btn" data-act="clearSearch" aria-label="امسح البحث"${S.q.trim() ? "" : " hidden"}><i class="ti ti-x" aria-hidden="true"></i></button></div>`;
+      }
+      const noResults = `<div class="empty" id="noResults" hidden><i class="ti ti-search-off" aria-hidden="true"></i><p class="muted">ما لقينا شي باسم "<b></b>"</p></div>`;
 
       /* ---------- Storage: base list from restaurants.js, edits saved on this device ---------- */
       const BASE = Array.isArray(window.RESTAURANTS) ? window.RESTAURANTS : [];
@@ -1065,6 +1191,7 @@
         ranked: [], idx: 0, pinned: null, spinning: false,
         editing: null, pendingDelete: null, err: "",
         veto: new Set(),   // restaurants crossed out for this visit only (cleared on refresh)
+        q: "",             // search text on the مطاعمنا and veto screens
       };
       function freshAnswers() { return { service: null, cuisines: [], price: 0, distance: null, mood: null }; }
       function steps() {
@@ -1244,7 +1371,7 @@
       }
 
       function viewManage() {
-        const rows = store.items.map(r => `<div class="row">
+        const rows = store.items.map((r, i) => `<div class="row" data-id="${esc(r.id)}" data-order="${i}">
       ${thumb(r)}
       <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}</span></div>
       <button class="icon-btn" data-act="edit" data-val="${esc(r.id)}" aria-label="تعديل ${esc(r.name)}"><i class="ti ti-edit" aria-hidden="true"></i></button>
@@ -1256,7 +1383,7 @@
     <h1 class="page">مطاعمنا</h1>
     ${syncNote().replace('class="sync"', 'class="sync" style="justify-content:flex-start"')}
     <button class="btn btn-primary" data-act="add" style="margin-top:14px"><i class="ti ti-plus" aria-hidden="true"></i>إضافة مطعم</button>
-    ${store.items.length ? `<div class="list">${rows}</div>` : `<div class="empty"><i class="ti ti-building-store" aria-hidden="true"></i><h2>ابدأوا قائمتكم</h2><p class="muted">أضيفوا المطاعم اللي تروحون لها عادة.</p></div>`}
+    ${store.items.length ? `${searchBox()}<div class="list" id="searchList">${rows}</div>${noResults}` : `<div class="empty"><i class="ti ti-building-store" aria-hidden="true"></i><h2>ابدأوا قائمتكم</h2><p class="muted">أضيفوا المطاعم اللي تروحون لها عادة.</p></div>`}
     ${store.edited ? (S.pendingReset
             ? `<button class="btn btn-outline" data-act="reset" style="border-color:var(--danger);color:var(--danger)">متأكد؟ بتنمسح تعديلاتك على هذا الجهاز</button>`
             : `<button class="btn btn-ghost" data-act="askReset"><i class="ti ti-restore" aria-hidden="true"></i>رجّع القائمة الأساسية</button>`) : ""}`;
@@ -1266,9 +1393,9 @@
 
       function viewVeto() {
         const n = vetoCount(), left = store.items.length - n;
-        const rows = store.items.map(r => {
+        const rows = store.items.map((r, i) => {
           const on = S.veto.has(r.id);
-          return `<button class="row" data-act="toggleVeto" data-val="${esc(r.id)}" aria-pressed="${on}">
+          return `<button class="row" data-act="toggleVeto" data-val="${esc(r.id)}" data-id="${esc(r.id)}" data-order="${i}" aria-pressed="${on}">
       ${thumb(r)}
       <div class="info"><b>${esc(r.name)}</b><span>${esc(metaLine(r))}</span></div>
       <i class="ti ti-${on ? "circle-x-filled" : "circle"} mark" aria-hidden="true"></i></button>`;
@@ -1276,7 +1403,8 @@
         return `${topbar(`<button class="icon-btn" data-act="home" aria-label="الرئيسية"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>`)}
     <h1 class="page">في مطعم ما تبونه؟</h1>
     <p class="muted" style="margin:6px 0 0">اضغطوا على المطعم عشان تشطبونه، واضغطوا مرة ثانية عشان ترجعونه. المشطوب ما يطلع لكم الليلة.</p>
-    <div class="list">${rows}</div>
+    ${searchBox()}
+    <div class="list" id="searchList">${rows}</div>${noResults}
     ${n ? `<button class="btn btn-ghost" data-act="clearVeto"><i class="ti ti-restore" aria-hidden="true"></i>رجّع الكل (${n} مشطوب)</button>` : ""}
     ${left ? `<button class="btn btn-primary" data-act="start" style="margin-top:8px"><i class="ti ti-player-play" aria-hidden="true"></i>يلا نختار${n ? ` من ${left}` : ""}</button>`
             : `<p class="err" role="alert">شطبتوا كل المطاعم! رجّعوا واحد على الأقل.</p>`}`;
@@ -1314,6 +1442,7 @@
         // keep typed text in the form across re-renders
         if (S.view === "form") readFormText();
         $app.innerHTML = v();
+        if (S.view === "manage" || S.view === "veto") applySearch();
       }
       function readFormText() {
         const n = document.getElementById("fName"), m = document.getElementById("fMap");
@@ -1357,13 +1486,14 @@
           if (store.items.length && !store.items.some(r => !S.veto.has(r.id))) { toast("كل المطاعم مشطوبة"); go("veto"); return; }
           S.A = freshAnswers(); S.step = 0; go("quiz");
         },
-        veto() { go("veto"); },
+        veto() { S.q = ""; go("veto"); },
         toggleVeto(id) {
           if (S.veto.has(id)) S.veto.delete(id); else S.veto.add(id);
           const y = window.scrollY; render(); window.scrollTo(0, y);
         },
         clearVeto() { S.veto.clear(); render(); },
-        home() { S.pendingDelete = null; go("home"); },
+        home() { S.pendingDelete = null; S.q = ""; go("home"); },
+        clearSearch() { S.q = ""; const i = document.getElementById("search"); if (i) { i.value = ""; i.focus(); } applySearch(); },
         manage() { S.pendingDelete = null; S.pendingReset = false; go("manage"); },
         pick(val) {
           const key = steps()[S.step];
@@ -1474,6 +1604,7 @@
         if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('label[for="fImgFile"]')) { ev.preventDefault(); document.getElementById("fImgFile")?.click(); }
       });
       $app.addEventListener("input", ev => {
+        if (ev.target.id === "search") { S.q = ev.target.value; applySearch(); return; }
         if (S.err && (ev.target.id === "fName" || ev.target.id === "fMap" || ev.target.id === "fImgUrl")) {
           S.err = ""; const el = $app.querySelector(".err"); if (el) el.textContent = "";
         }
